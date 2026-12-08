@@ -7,7 +7,7 @@
 Once the v0.1.0 tag is published, obtain all compatible components together:
 
 ```sh
-git clone --recurse-submodules --branch v0.1.0 https://github.com/miyu4u/mayhem.git mayhem-interconnect
+git clone --recurse-submodules --branch v0.1.0 https://github.com/miyu4u/mayhem-interconnect.git mayhem-interconnect
 cd mayhem-interconnect
 export MAYHEM_ROOT="$PWD"
 ```

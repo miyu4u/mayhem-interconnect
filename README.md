@@ -78,7 +78,7 @@ Give your agent the following instruction:
 The clone command uses the `v0.1.0` tag. If the tag is unavailable, use a release candidate checkout at the selected revision and run the setup commands from its `packages/mayhem-server/` directory.
 
 ```sh
-git clone --recurse-submodules --branch v0.1.0 https://github.com/miyu4u/mayhem.git mayhem-interconnect
+git clone --recurse-submodules --branch v0.1.0 https://github.com/miyu4u/mayhem-interconnect.git mayhem-interconnect
 cd mayhem-interconnect/packages/mayhem-server
 python3 scripts/init-local-compose.py
 docker compose --env-file .mayhem-local/compose.env -f Compose.yaml up -d --wait

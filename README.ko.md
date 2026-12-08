@@ -78,7 +78,7 @@ Mayhem Interconnect(이하 메이헴이라 부름)는 에이전트를 구성하�
 ### Full Manual Start
 
 ```sh
-git clone --recurse-submodules --branch v0.1.0 https://github.com/miyu4u/mayhem.git mayhem-interconnect
+git clone --recurse-submodules --branch v0.1.0 https://github.com/miyu4u/mayhem-interconnect.git mayhem-interconnect
 cd mayhem-interconnect/packages/mayhem-server
 python3 scripts/init-local-compose.py
 docker compose --env-file .mayhem-local/compose.env -f Compose.yaml up -d --wait

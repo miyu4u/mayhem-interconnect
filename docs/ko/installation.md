@@ -7,7 +7,7 @@
 v0.1.0 태그가 게시된 이후 호환되는 구성 요소를 함께 가져오는 방법입니다.
 
 ```sh
-git clone --recurse-submodules --branch v0.1.0 https://github.com/miyu4u/mayhem.git mayhem-interconnect
+git clone --recurse-submodules --branch v0.1.0 https://github.com/miyu4u/mayhem-interconnect.git mayhem-interconnect
 cd mayhem-interconnect
 export MAYHEM_ROOT="$PWD"
 ```
