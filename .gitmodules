@@ -1,0 +1,16 @@
+[submodule "apps/mayhem-adapter-pi-omp"]
+	path = packages/mayhem-adapter-pi-omp
+	url = https://github.com/miyu4u/mayhem-adapter-pi-omp.git
+	branch = main
+[submodule "apps/mayhem-adapter-hermes"]
+	path = packages/mayhem-adapter-hermes
+	url = https://github.com/miyu4u/mayhem-adapter-hermes.git
+	branch = main
+[submodule "packages/mayhem-server"]
+	path = packages/mayhem-server
+	url = https://github.com/miyu4u/mayhem-server.git
+	branch = main
+[submodule "packages/mayhem-adapter-stdio"]
+	path = packages/mayhem-adapter-stdio
+	url = https://github.com/miyu4u/mayhem-adapter-stdio.git
+	branch = main

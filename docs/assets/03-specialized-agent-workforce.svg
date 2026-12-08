@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 690" width="1200" height="690" role="img" aria-label="Specialized agent workforce"><title>Specialized agent workforce</title><desc>One primary developer · multiple specialized GPT-6 Luna sessions</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#087E82"/></marker><marker id="slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#526477"/></marker><marker id="orange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#B86A2A"/></marker></defs>
+<rect x="1.00" y="1.00" width="1198.00" height="688.00" rx="22" fill="#F8FAFC" stroke="#E5EBF1" stroke-width="2" />
+<text x="44.00" y="53.00" font-family="Inter, Arial, sans-serif" font-size="34" font-weight="700" fill="#152538" text-anchor="start" >Specialized agent workforce</text>
+<text x="45.00" y="83.00" font-family="Inter, Arial, sans-serif" font-size="17" font-weight="400" fill="#526477" text-anchor="start" >One primary developer · multiple specialized GPT-6 Luna sessions</text>
+<line x1="44.00" y1="106.00" x2="1156.00" y2="106.00" stroke="#E5EBF1" stroke-width="1.3" opacity="1" stroke-linecap="round"/>
+<line x1="356.00" y1="326.00" x2="440.00" y2="326.00" stroke="#087E82" stroke-width="2.8" opacity="1" stroke-linecap="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<path d="M 672 326 H 732 V 169 H 794" fill="none" stroke="#087E82" stroke-width="2.0" opacity="0.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<path d="M 672 326 H 732 V 273 H 794" fill="none" stroke="#087E82" stroke-width="2.0" opacity="0.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<path d="M 672 326 H 732 V 377 H 794" fill="none" stroke="#087E82" stroke-width="2.0" opacity="0.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<path d="M 672 326 H 732 V 481 H 794" fill="none" stroke="#087E82" stroke-width="2.0" opacity="0.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<rect x="54.00" y="255.00" width="302.00" height="142.00" rx="16" fill="#FFFFFF" stroke="#315E9A" stroke-width="2" />
+<rect x="54.00" y="272.00" width="6.00" height="108.00" rx="3" fill="#315E9A" stroke="#315E9A" stroke-width="0" />
+<text x="78.00" y="290.00" font-family="Inter, Arial, sans-serif" font-size="27" font-weight="700" fill="#315E9A" text-anchor="start" >GPT-6.2 Sol</text>
+<text x="78.00" y="327.00" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="600" fill="#152538" text-anchor="start" >Primary development</text>
+<text x="78.00" y="358.00" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="400" fill="#526477" text-anchor="start" >Implementation &amp; design</text>
+<rect x="440.00" y="271.00" width="232.00" height="110.00" rx="14" fill="#17364D" stroke="#17364D" stroke-width="1.5" />
+<text x="556.00" y="309.00" font-family="Inter, Arial, sans-serif" font-size="23" font-weight="700" fill="#FFFFFF" text-anchor="middle" >MAYHEM</text>
+<text x="556.00" y="337.00" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="700" fill="#FFFFFF" text-anchor="middle" >BROKER</text>
+<text x="556.00" y="360.00" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#B7CFDD" text-anchor="middle" >Session messaging</text>
+<rect x="794.00" y="131.00" width="350.00" height="84.00" rx="12" fill="#FFFFFF" stroke="#087E82" stroke-width="1.7" />
+<text x="814.00" y="151.00" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#087E82" text-anchor="start" >GPT-6 Luna</text>
+<text x="814.00" y="174.00" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="700" fill="#152538" text-anchor="start" >Testing</text>
+<text x="814.00" y="197.00" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="400" fill="#526477" text-anchor="start" >Run tests &amp; verify results</text>
+<rect x="794.00" y="235.00" width="350.00" height="84.00" rx="12" fill="#FFFFFF" stroke="#087E82" stroke-width="1.7" />
+<text x="814.00" y="255.00" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#087E82" text-anchor="start" >GPT-6 Luna</text>
+<text x="814.00" y="278.00" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="700" fill="#152538" text-anchor="start" >Documentation</text>
+<text x="814.00" y="301.00" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="400" fill="#526477" text-anchor="start" >Improve docs &amp; examples</text>
+<rect x="794.00" y="339.00" width="350.00" height="84.00" rx="12" fill="#FFFFFF" stroke="#087E82" stroke-width="1.7" />
+<text x="814.00" y="359.00" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#087E82" text-anchor="start" >GPT-6 Luna</text>
+<text x="814.00" y="382.00" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="700" fill="#152538" text-anchor="start" >Nudge</text>
+<text x="814.00" y="405.00" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="400" fill="#526477" text-anchor="start" >Keep work moving</text>
+<rect x="794.00" y="443.00" width="350.00" height="84.00" rx="12" fill="#FFFFFF" stroke="#087E82" stroke-width="1.7" />
+<text x="814.00" y="463.00" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#087E82" text-anchor="start" >GPT-6 Luna</text>
+<text x="814.00" y="486.00" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="700" fill="#152538" text-anchor="start" >Collection</text>
+<text x="814.00" y="509.00" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="400" fill="#526477" text-anchor="start" >Collect progress &amp; outcomes</text>
+<line x1="969.00" y1="527.00" x2="969.00" y2="558.00" stroke="#B86A2A" stroke-width="2.5" opacity="1" stroke-linecap="round" marker-end="url(#orange)"/>
+<rect x="794.00" y="559.00" width="350.00" height="62.00" rx="12" fill="#FFF3E7" stroke="#B86A2A" stroke-width="1.7" />
+<text x="969.00" y="586.00" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="700" fill="#B86A2A" text-anchor="middle" >Discord notification</text>
+<text x="969.00" y="607.00" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#526477" text-anchor="middle" >Progress / completion report</text>
+<text x="55.00" y="461.00" font-family="Inter, Arial, sans-serif" font-size="19" font-weight="700" fill="#152538" text-anchor="start" >Independent sessions</text>
+<text x="55.00" y="488.00" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="400" fill="#526477" text-anchor="start" >Each role keeps its own context.</text>
+<text x="55.00" y="512.00" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="400" fill="#526477" text-anchor="start" >Coordination happens through Mayhem.</text>
+<line x1="44.00" y1="637.00" x2="1156.00" y2="637.00" stroke="#E5EBF1" stroke-width="1.2" opacity="1" stroke-linecap="round"/>
+<text x="44.00" y="667.00" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="400" fill="#526477" text-anchor="start" >Role assignments and notifications are user-defined; Mayhem provides the communication layer.</text>
+<text x="1156.00" y="667.00" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#087E82" text-anchor="end" >MAYHEM INTERCONNECT</text>
+</svg>

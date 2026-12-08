@@ -1,0 +1,8 @@
+/target/
+/packages/mayhem-server/target/
+/.mayhem-local/
+/.env
+__pycache__
+/packages/mayhem-adapter-stdio/target/
+/packages/mayhem-server/.env
+/packages/mayhem-server/.mayhem-local/
