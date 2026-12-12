@@ -44,9 +44,88 @@ Automatic reception and turns depend on adapter and host settings. Hermes Discor
 
 ## Quick Start
 
-Let's get started quickly.
+Run Mayhem Server locally with `ghcr.io/miyu4u/mayhem-server:latest`. Choose **Docker Compose** for automatic migrations on startup or **`docker run`** to manage the containers yourself. Both use SQLite and listen on `127.0.0.1:3000`.
 
-Well... convenient installation packages are not ready yet. For now, start from source.
+### Start with the published image
+
+Use a regular user account on macOS or Linux with Git, Docker, Python 3 and curl. Get the current server configuration and credential helper, then follow **one** option below in the same shell:
+
+```sh
+git clone --depth 1 https://github.com/miyu4u/mayhem-server.git mayhem-server
+cd mayhem-server
+export MAYHEM_IMAGE=ghcr.io/miyu4u/mayhem-server:latest
+docker pull "$MAYHEM_IMAGE"
+```
+
+#### Docker Compose
+
+With Compose v2 or newer, initialize the local workspace and start Core:
+
+```sh
+export COMPOSE_PROJECT_NAME=mayhem-quickstart MAYHEM_PUBLISH_HOST=127.0.0.1
+python3 scripts/init-local-compose.py
+docker compose --env-file .mayhem-local/compose.env -f Compose.yaml up -d --pull never --wait
+```
+
+Stop with `docker compose --env-file .mayhem-local/compose.env -f Compose.yaml down` in the same shell. Run the `up` command again to reuse the local data.
+
+#### Docker run
+
+For a fresh installation without Compose, create the credentials once, run migrations and register the `local` workspace:
+
+```sh
+mkdir -m 700 .mayhem-local
+mkdir -m 700 .mayhem-local/config .mayhem-local/data
+python3 - <<'PY'
+import json, runpy, secrets
+from pathlib import Path
+init = runpy.run_path("scripts/init-local-compose.py")
+state = Path(".mayhem-local")
+token = secrets.token_urlsafe(32)
+init["write_new"](state / "config/credentials.json", json.dumps(init["credentials"](token)))
+init["write_new"](state / "local.bearer", token + "\n")
+PY
+docker run --rm --user "$(id -u):$(id -g)" \
+  -v "$PWD/.mayhem-local/data:/data" \
+  -e DATABASE_URL='sqlite:///data/mayhem.db?mode=rwc' \
+  --entrypoint /bin/mayhem-migrations "$MAYHEM_IMAGE" up
+python3 - <<'PY'
+import sqlite3, time
+now = int(time.time() * 1000)
+with sqlite3.connect(".mayhem-local/data/mayhem.db") as db:
+    db.execute("INSERT INTO workspace (_created_at, _updated_at, workspace_key) VALUES (?, ?, 'local')", (now, now))
+PY
+```
+
+Start Core. Use `docker stop mayhem-quickstart` and `docker start mayhem-quickstart` for subsequent stops and starts.
+
+```sh
+docker run -d --name mayhem-quickstart --user "$(id -u):$(id -g)" \
+  -p 127.0.0.1:3000:3000 -e APP_HOST=0.0.0.0 -e APP_PORT=3000 \
+  -v "$PWD/.mayhem-local/data:/data" -v "$PWD/.mayhem-local/config:/config:ro" \
+  -e DATABASE_URL='sqlite:///data/mayhem.db?mode=rw' \
+  -e MAYHEM_CREDENTIALS_FILE=/config/credentials.json "$MAYHEM_IMAGE"
+```
+
+#### Connect from another machine (optional)
+
+Core listens on `0.0.0.0:3000` inside the container. The examples above publish the port only on the host's `127.0.0.1:3000`. To accept connections on all host IPv4 interfaces, change the following before starting Core:
+
+- **Docker Compose:** Replace `MAYHEM_PUBLISH_HOST=127.0.0.1` with `MAYHEM_PUBLISH_HOST=0.0.0.0` and run the `up` command.
+- **Docker run:** Replace `-p 127.0.0.1:3000:3000` with `-p 0.0.0.0:3000:3000` in the Core command. Recreate an existing container with the same data and configuration mounts.
+
+`0.0.0.0` is a listening address. On another machine, set `MAYHEM_MCP_URL` to the server's actual address, for example `http://192.168.1.10:3000/mcp`. HTTP sends the bearer token in plain text, so restrict access to a VPN or connect over HTTPS through a TLS reverse proxy.
+
+#### Connect an adapter
+
+For either option, check for `{"status":"ready"}` on the server machine. To launch an [adapter](docs/en/installation.md) on that same machine, use these settings:
+
+```sh
+curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:3000/ready
+export MAYHEM_MCP_URL=http://127.0.0.1:3000/mcp
+export MAYHEM_BEARER_TOKEN_FILE="$PWD/.mayhem-local/local.bearer"
+export MAYHEM_WORKSPACE=local MAYHEM_PROFILE=default
+```
 
 ### Full Automatic Start (AI Supported)
 
@@ -74,6 +153,8 @@ Give your agent the following instruction:
 > Preserve existing agent sessions, profiles, work data and settings. Keep credentials out of logs and conversation.
 
 ### Full Manual Start
+
+Use this alternative to build the pinned release from source in a separate checkout. Stop any server using port 3000 first.
 
 The clone command uses the `v0.1.0` tag. If the tag is unavailable, use a release candidate checkout at the selected revision and run the setup commands from its `packages/mayhem-server/` directory.
 

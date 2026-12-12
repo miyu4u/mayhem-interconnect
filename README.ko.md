@@ -46,9 +46,88 @@ Mayhem Interconnect(이하 메이헴이라 부름)는 에이전트를 구성하�
 
 ## Quick Start
 
-일단 빠르게 시작해 봅시다.
+`ghcr.io/miyu4u/mayhem-server:latest` 이미지로 Mayhem Server를 실행합니다. 시작할 때마다 migration을 자동으로 적용하려면 **Docker Compose**를, 컨테이너를 직접 관리하려면 `docker run`을 선택하세요. 두 방식 모두 SQLite를 사용하고 `127.0.0.1:3000`에서 요청을 받습니다.
 
-만, 현재 버전에서는 간편 설치 패키지가 아직 준비되지 않았습니다. 소스에서 시작해야합니다.
+### 배포 이미지로 시작하기
+
+Git, Docker, Python 3, curl이 설치된 macOS 또는 Linux에서 일반 사용자로 실행하세요. 최신 서버 설정과 자격 증명 생성 스크립트를 받은 뒤 같은 셸에서 아래 두 방법 중 **하나**를 선택합니다.
+
+```sh
+git clone --depth 1 https://github.com/miyu4u/mayhem-server.git mayhem-server
+cd mayhem-server
+export MAYHEM_IMAGE=ghcr.io/miyu4u/mayhem-server:latest
+docker pull "$MAYHEM_IMAGE"
+```
+
+#### Docker Compose
+
+Compose v2 이상에서 로컬 workspace를 초기화하고 Core를 시작합니다.
+
+```sh
+export COMPOSE_PROJECT_NAME=mayhem-quickstart MAYHEM_PUBLISH_HOST=127.0.0.1
+python3 scripts/init-local-compose.py
+docker compose --env-file .mayhem-local/compose.env -f Compose.yaml up -d --pull never --wait
+```
+
+종료할 때는 같은 셸에서 `docker compose --env-file .mayhem-local/compose.env -f Compose.yaml down`을 실행하세요. 같은 `up` 명령으로 다시 시작하면 기존 데이터를 사용합니다.
+
+#### Docker run
+
+Compose 없이 처음 설치할 때는 자격 증명을 한 번 생성하고 migration을 적용한 뒤 `local` workspace를 등록합니다.
+
+```sh
+mkdir -m 700 .mayhem-local
+mkdir -m 700 .mayhem-local/config .mayhem-local/data
+python3 - <<'PY'
+import json, runpy, secrets
+from pathlib import Path
+init = runpy.run_path("scripts/init-local-compose.py")
+state = Path(".mayhem-local")
+token = secrets.token_urlsafe(32)
+init["write_new"](state / "config/credentials.json", json.dumps(init["credentials"](token)))
+init["write_new"](state / "local.bearer", token + "\n")
+PY
+docker run --rm --user "$(id -u):$(id -g)" \
+  -v "$PWD/.mayhem-local/data:/data" \
+  -e DATABASE_URL='sqlite:///data/mayhem.db?mode=rwc' \
+  --entrypoint /bin/mayhem-migrations "$MAYHEM_IMAGE" up
+python3 - <<'PY'
+import sqlite3, time
+now = int(time.time() * 1000)
+with sqlite3.connect(".mayhem-local/data/mayhem.db") as db:
+    db.execute("INSERT INTO workspace (_created_at, _updated_at, workspace_key) VALUES (?, ?, 'local')", (now, now))
+PY
+```
+
+아래 명령으로 Core를 실행합니다. 이후에는 `docker stop mayhem-quickstart`로 중지하고 `docker start mayhem-quickstart`로 다시 시작합니다.
+
+```sh
+docker run -d --name mayhem-quickstart --user "$(id -u):$(id -g)" \
+  -p 127.0.0.1:3000:3000 -e APP_HOST=0.0.0.0 -e APP_PORT=3000 \
+  -v "$PWD/.mayhem-local/data:/data" -v "$PWD/.mayhem-local/config:/config:ro" \
+  -e DATABASE_URL='sqlite:///data/mayhem.db?mode=rw' \
+  -e MAYHEM_CREDENTIALS_FILE=/config/credentials.json "$MAYHEM_IMAGE"
+```
+
+#### 다른 기기에서 연결하기 (선택)
+
+컨테이너 안에서 Core는 `0.0.0.0:3000`으로 요청을 받습니다. 위 예제는 호스트의 `127.0.0.1:3000`에만 포트를 연결합니다. 다른 기기에서도 접속하려면 시작 전에 다음과 같이 호스트의 모든 IPv4 인터페이스에 포트를 게시하세요.
+
+- **Docker Compose:** `MAYHEM_PUBLISH_HOST=127.0.0.1`을 `MAYHEM_PUBLISH_HOST=0.0.0.0`으로 바꾸고 `up` 명령을 실행합니다.
+- **Docker run:** Core 실행 명령의 `-p 127.0.0.1:3000:3000`을 `-p 0.0.0.0:3000:3000`으로 바꿉니다. 기존 컨테이너는 같은 데이터와 설정을 마운트해 다시 생성합니다.
+
+`0.0.0.0`은 서버가 요청을 받을 주소를 지정할 때 씁니다. 다른 기기의 `MAYHEM_MCP_URL`에는 서버의 실제 주소(예: `http://192.168.1.10:3000/mcp`)를 사용하세요. HTTP로는 bearer token이 평문으로 전송되므로 접근 범위를 VPN으로 제한하거나 TLS 역방향 프록시를 통해 HTTPS로 연결하세요.
+
+#### 어댑터 연결
+
+두 방식 모두 서버 기기에서 `/ready` 응답이 `{"status":"ready"}`이면 준비가 끝납니다. 같은 기기에서 [어댑터](docs/ko/installation.md)를 실행할 때는 아래 환경 변수를 설정하세요.
+
+```sh
+curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:3000/ready
+export MAYHEM_MCP_URL=http://127.0.0.1:3000/mcp
+export MAYHEM_BEARER_TOKEN_FILE="$PWD/.mayhem-local/local.bearer"
+export MAYHEM_WORKSPACE=local MAYHEM_PROFILE=default
+```
 
 ### Full Automatic Start (AI Supported)
 
@@ -76,6 +155,8 @@ Mayhem Interconnect(이하 메이헴이라 부름)는 에이전트를 구성하�
 > 기존 에이전트 세션, 프로필, 작업 데이터 및 설정은 보존해. 자격 증명은 로그나 대화에 출력하지 마.
 
 ### Full Manual Start
+
+릴리스에 고정된 소스를 직접 빌드하려면 3000번 포트를 사용하는 서버를 중지한 뒤 별도 디렉터리에서 다음 명령을 실행하세요.
 
 ```sh
 git clone --recurse-submodules --branch v0.1.0 https://github.com/miyu4u/mayhem-interconnect.git mayhem-interconnect
