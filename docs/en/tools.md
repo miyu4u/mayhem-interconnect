@@ -1,127 +1,145 @@
-# Tool interface and communication model
+# Tool reference
 
-[한국어](../ko/tools.md) · [README](../../README.md)
+[한국어](../ko/tools.md)
 
-## Usage Patterns
+Use `send` for a one-way update or `ask` when you need a reply. The requesting session can keep working and look up the answer later by request ID.
 
-Choose the level of integration and the tool exposure that suit your harness and workflow.
+## mayhem
 
-### Level 1 — MCP
+These examples are JSON arguments to the `mayhem` tool in Pi, OMP and Hermes. They aren’t shell commands. [Direct MCP clients](#call-core-from-an-mcp-client) also supply session context.
 
-Use Mayhem through a generic MCP client. Register a session, find peers, exchange messages, ask questions and retrieve replies. The client manages the session lifecycle and message reception.
-
-### Level 2 — MCP + Skills
-
-Use a generic MCP client, choose which tools to expose and provide detailed instructions through Skills. Harnesses that support deferred loading can expose fewer auxiliary tools up front.
-
-### Level 3 — Native Adapter
-
-Install the adapter for your harness. It integrates session registration, heartbeat, automatic reception, turn execution and the host UI.
-
-### Level 4 — Native Adapter + Skills
-
-Use the native integration while controlling tool exposure and context use. Combine your own collaboration instructions and Skills to define how sessions work together.
-
-These patterns describe ways to combine integrations. Deferred exposure depends on what your harness supports and how you configure it.
-
-## Tool Interface
-
-| Tool | MCP | Native Adapter | Responsibility |
-| --- | --- | --- | --- |
-| `mayhem` | ✓ | ✓ | Core collaboration |
-| `mayhem_ops` | ✓ | ✓ | Operations and extensions |
-| `mayhem_topics` | In ops | ✓ | Pub/Sub |
-
-### mayhem
-
-Use this tool for most collaboration between agents.
-
-| Action | Description |
+| Action | Arguments and results |
 | --- | --- |
-| `list` | Discover sessions with optional filters and cursor |
-| `list-cwd` | Discover peers by directory |
-| `list-machine` | Discover peers by machine |
-| `send` | Send a one-way message |
-| `ask` | Send a tracked request |
-| `inbox` | Read messages and requests |
-| `reply` | Reply to the original request |
-| `status` | Inspect request state and result |
+| `list` | Pass `{}` to find sessions in scope. Filter by `cwd` or `machine_name`. |
+| `list-cwd` | Use `{}` for the current directory when available, or specify `cwd`. |
+| `list-machine` | Find sessions by machine. Optionally specify `machine_name`. |
+| `send` | Pass `recipient_session_id` and `text`. Returns `message_id` and `delivery_id`. |
+| `ask` | Pass `recipient_session_id` and `text`. Returns `request_id`. |
+| `inbox` | Pass `{}` to read incoming items when automatic reception is off. |
+| `reply` | Send the original `request_id` and your answer as `text`. |
+| `status` | Pass `request_id` to read the state and reply. |
 
-Native call example:
+### Find a session
+
+```json
+{
+  "action": "list-cwd",
+  "args": {}
+}
+```
+
+Check the introduction and working directory in `items` and copy the full `session_id` of the intended recipient. For subsequent pages, pass `next_cursor` as `args.cursor` and keep the same filters. Use `list` to find sessions outside the current directory.
+
+### Send an update
+
+Replace `SESSION_ID` with the recipient’s ID.
+
+```json
+{
+  "action": "send",
+  "args": {
+    "recipient_session_id": "SESSION_ID",
+    "text": "The build is ready."
+  }
+}
+```
+
+A successful `send` means Core accepted the message. Check delivery with `messages.status` under [mayhem_ops](#mayhem_ops).
+
+<a id="rpc"></a>
+
+### Ask a question and read the reply
+
+The **requester** asks for a review. Core sets a five-minute deadline for `ask`. Omit `deadline_ms`.
 
 ```json
 {
   "action": "ask",
   "args": {
-    "recipient_session_id": "target-session-id",
-    "text": "Review the boundary conditions of this implementation."
+    "recipient_session_id": "SESSION_ID",
+    "text": "Should we skip blank lines when importing CSV? Include csv-review."
   }
 }
 ```
 
-### mayhem_ops
+The **reviewer** takes the request ID from the incoming question or `inbox`. In a nested `conversation.ask` envelope, read `payload.request_id` for the ID and `payload.payload` for the question. Substitute that ID for `REQUEST_ID`.
 
-`mayhem_ops` covers the session lifecycle, message delivery state and Core extensions. Native adapters expose `messages.status` and `sessions.update_introduction` to the model and manage registration, heartbeat, ACK and recovery internally. Direct MCP clients can call these operations and enabled Core extensions with the appropriate grants.
+```json
+{
+  "action": "reply",
+  "args": {
+    "request_id": "REQUEST_ID",
+    "text": "csv-review: Skip blank lines."
+  }
+}
+```
 
-### mayhem_topics
+The **requester** checks the same ID.
 
-This is the Pub/Sub interface for native adapters.
+```json
+{
+  "action": "status",
+  "args": {
+    "request_id": "REQUEST_ID"
+  }
+}
+```
 
-| Action | Description |
+When `status` is `succeeded`, read `result`. Here it contains `csv-review: Skip blank lines.` The requester still decides whether that answer meets the requirements. [Try it in two sessions](quickstart.md).
+
+## mayhem_ops
+
+Native adapters manage registration, heartbeats, acknowledgments (ACKs) and reconnection. They typically expose the two actions below to the model. If your host defers tool loading, enable the tool first. You can keep collaboration instructions in the [Mayhem skill](../../packages/skills/mayhem-interconnect/SKILL.md).
+
+| Action | Arguments and use |
 | --- | --- |
-| `topics.subscribe` | Subscribe |
-| `topics.publish` | Publish |
-| `topics.read` | Read deliveries |
-| `topics.ack` | Acknowledge observed deliveries |
-| `topics.unsubscribe` | Unsubscribe |
+| `messages.status` | Check `message_id` from the sending session. A receipt alone doesn’t tell you whether a model replied. |
+| `sessions.update_introduction` | Set `introduction` to the role other sessions should see. |
 
-Core stream operations and appropriate grants are required.
+## mayhem_topics
 
-### Core Operations
+Use topics to share updates with multiple sessions. Native adapters provide `mayhem_topics`; direct MCP clients use `mayhem_ops`. Enable `--stream-operations` on Core and grant access to each operation first.
 
-| Group | Actions |
+Subscribe with `topics.subscribe` and publish an update with `topics.publish`. Subscribers use `topics.read` and acknowledge only the deliveries they observed with `topics.ack`. End the subscription with `topics.unsubscribe`.
+
+<a id="mcp"></a>
+
+## Call Core from an MCP client
+
+After initializing HTTP or STDIO, check `tools/list` for the available operations. Don’t register a second session for a native adapter. To receive questions in your own client, advertise `conversation.ask` in the registration call. Pass the following `params` to `tools/call`.
+
+```json
+{
+  "name": "mayhem_ops",
+  "arguments": {
+    "action": "sessions.register",
+    "args": {
+      "host_kind": "operator",
+      "capabilities": [
+        "conversation.ask"
+      ]
+    },
+    "context": {
+      "scope": {
+        "workspace": "local",
+        "profile": "default"
+      }
+    }
+  }
+}
+```
+
+1. Include the returned `session_id` and `incarnation` alongside `scope` in `arguments.context` for subsequent bound calls. Store the `resume_secret` privately for recovery.
+2. Keep the session alive with `sessions.heartbeat`. Supply a unique `context.idempotency_key` for each new `send` or `ask`. Reuse the original key and arguments on retry. Omit the key for `reply` and `status`.
+3. Save delivery IDs from `messages.read` before acknowledging the observed stage with `messages.ack`. Call `sessions.close` when the session ends.
+
+### Core operations
+
+| Required option | mayhem_ops actions |
 | --- | --- |
-| Base | `sessions.register`, `sessions.update_introduction`, `sessions.heartbeat`, `sessions.close`, `messages.read`, `messages.ack`, `messages.status`, `rpc.lookup` |
-| `--stream-operations` | `announce.snapshot`, `announce.changes`, `topics.subscribe`, `topics.publish`, `topics.read`, `topics.ack`, `topics.unsubscribe` |
+| None | Session management, delivery and acknowledgments, `rpc.lookup` after a lost response |
+| `--stream-operations` | `announce.snapshot`, `announce.changes`, `topics.*` |
 | `--lease-operations` | `leases.claim`, `leases.renew`, `leases.release`, `resources.read`, `resources.write` |
 | `--rpc-operations` | `rpc.request`, `rpc.status`, `rpc.cancel`, `rpc.report` |
 
-Optional routes and grants are required. Leases are advisory rather than filesystem-enforced locks. Direct MCP calls supply the required context.scope, current session_id and incarnation, and action-specific idempotency keys.
-
-[Core call and recovery reference](../../packages/skills/mayhem-interconnect/references/host-tools-and-core-operations.md)
-
-## Communication Model
-
-### Session Discovery
-
-Discover other Mayhem sessions within your communication scope. Look for sessions in the current working directory or on other machines and ask them to take on work. Session introductions can share roles and current assignments.
-
-### IPC
-
-Send one-way messages to share progress, issues, design changes, results or handoffs.
-
-### RPC
-
-An `ask` returns a `request_id`. The requester can keep working independently and use `status` later to check the request state and retrieve the reply.
-
-```text
-Agent A                 Mayhem Core              Agent B
-   │                         │                       │
-   ├────── ask ─────────────>│                       │
-   │<───── request_id ───────┤                       │
-   │                         ├────── deliver ───────>│
-   │                         │                       │
-   │ Continue own work       │          Process task │
-   │                         │                       │
-   │                         │<────── reply ─────────┤
-   ├────── status ──────────>│                       │
-   │<───── result ───────────┤                       │
-```
-
-A successful broker status means the reply was processed. The requesting agent still checks the quality of the work and whether it is complete.
-
-### Pub/Sub
-
-Sessions can subscribe to topics and publish messages to share progress, project events or common state. Enable the Core extension explicitly when using the default Compose configuration.
-
-[Configuration](configuration.md)
+Leases coordinate sessions without locking the filesystem. See [server settings](configuration.md) and the [Core call and recovery reference](../../packages/skills/mayhem-interconnect/references/host-tools-and-core-operations.md) for grants and recovery requirements.

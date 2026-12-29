@@ -1,20 +1,10 @@
 # Mayhem Interconnect
 
-[English](README.md)
+[English](README.md) · [한국어 문서](https://miyu4u.github.io/mayhem-interconnect/ko/) · [두 세션으로 시작하기](docs/ko/quickstart.md)
 
-> 에이전트들의 개판오분전 협업을 감상하세요
+Mayhem Interconnect는 서로 다른 도구나 기기에서 실행 중인 AI 세션을 연결합니다. 예를 들어 OMP에서 다른 터미널의 세션에 코드 검토를 요청하고, 테스트를 마친 뒤 요청 ID로 답변을 확인할 수 있습니다.
 
-![Six-session Cooperation](docs/assets/01-six-session-cooperation.svg)
-
-## Overview
-
-Mayhem Interconnect(이하 메이헴이라 부름)는 에이전트를 구성하고 가동하는 AI 하네스에 세션 단위의 통신 및 메시지 중계 레이어를 추가합니다.
-
-각 에이전트의 세션(에이전트 단위가 아님)은 메이헴을 통해 같은 경로, 기기 내의 다른 경로, 다른 기기, 혹은 다른 네트워크에 존재하는 세션을 찾고, 메시지를 교환하고, 사이좋게 일을 같이 합니다.
-
-아니면... 그냥 사이가 좋지 않게 할 수도 있습니다.
-
-에이전트의 모델, 역할, 작업 환경, 조직 구조 및 협업 방식은 여러분이 원하는 대로 구성할 수 있습니다.
+![세션 여섯 개가 하나의 Mayhem 서버를 통해 메시지를 주고받는 구조](docs/assets/01-six-session-cooperation.svg)
 
 ## Key Features
 
@@ -116,7 +106,7 @@ docker run -d --name mayhem-quickstart --user "$(id -u):$(id -g)" \
 - **Docker Compose:** `MAYHEM_PUBLISH_HOST=127.0.0.1`을 `MAYHEM_PUBLISH_HOST=0.0.0.0`으로 바꾸고 `up` 명령을 실행합니다.
 - **Docker run:** Core 실행 명령의 `-p 127.0.0.1:3000:3000`을 `-p 0.0.0.0:3000:3000`으로 바꿉니다. 기존 컨테이너는 같은 데이터와 설정을 마운트해 다시 생성합니다.
 
-`0.0.0.0`은 서버가 요청을 받을 주소를 지정할 때 씁니다. 다른 기기의 `MAYHEM_MCP_URL`에는 서버의 실제 주소(예: `http://192.168.1.10:3000/mcp`)를 사용하세요. HTTP로는 bearer token이 평문으로 전송되므로 접근 범위를 VPN으로 제한하거나 TLS 역방향 프록시를 통해 HTTPS로 연결하세요.
+서버 포트에 대한 접근을 제한하고 TLS 역방향 프록시를 사용합니다. 다른 기기의 `MAYHEM_MCP_URL`에는 `https://mayhem.example.org/mcp`처럼 프록시 주소를 지정합니다. HTTP로 연결하면 토큰이 평문으로 전송됩니다. STDIO 어댑터는 루프백 외부에서 HTTPS를 요구합니다.
 
 #### 어댑터 연결
 
@@ -158,6 +148,8 @@ export MAYHEM_WORKSPACE=local MAYHEM_PROFILE=default
 
 릴리스에 고정된 소스를 직접 빌드하려면 3000번 포트를 사용하는 서버를 중지한 뒤 별도 디렉터리에서 다음 명령을 실행하세요.
 
+`v0.1.0`의 Compose 파일은 모든 IPv4 인터페이스에 HTTP 포트를 엽니다. 현재 구성 요소를 사용해 로컬 기기에서만 접속하려면 [설치 가이드](docs/ko/installation.md)를 따릅니다.
+
 ```sh
 git clone --recurse-submodules --branch v0.1.0 https://github.com/miyu4u/mayhem-interconnect.git mayhem-interconnect
 cd mayhem-interconnect/packages/mayhem-server
@@ -170,10 +162,10 @@ Git, Docker, Compose v2 이상, BuildKit/Buildx, Python 3, curl이 필요합니�
 
 | Component | 설치 안내 |
 |---|---|
-| Server (Compose / Native) | [Guide](docs/ko/installation.md#mayhem-server) |
-| Pi / OMP | [Guide](docs/ko/installation.md#mayhem-adapter-pi-omp) |
-| Hermes | [Guide](docs/ko/installation.md#mayhem-adapter-hermes) |
-| STDIO MCP | [Guide](docs/ko/installation.md#mayhem-adapter-stdio) |
+| Server (Compose / Native) | [Guide](docs/ko/installation.md#서버-실행) |
+| Pi / OMP | [Guide](docs/ko/installation.md#pi와-oh-my-pi) |
+| Hermes | [Guide](docs/ko/installation.md#hermes-agent) |
+| STDIO MCP | [Guide](docs/ko/installation.md#mcp-stdio) |
 
 같은 workspace와 profile을 사용하는 두 세션을 실행하고 한쪽에 이렇게 요청하세요.
 
@@ -447,7 +439,7 @@ Pi·OMP·Hermes 각 두 세션으로 30개 방향성 통신 조합을 시험했�
 
 ## Compatibility & Limitations
 
-| Harness | Tested Version |
+| 도구 | v0.1.0 후보 검증 버전 |
 |---|---|
 | Pi | 1.8.0 |
 | Oh My Pi | 19.4.8 |
@@ -459,20 +451,23 @@ STDIO는 Unix 계열 환경을 대상으로 합니다. PostgreSQL은 선택적 �
 
 네이티브 호환성은 하네스의 확장 API에, 협업 결과는 모델·컨텍스트·지침에 따라 달라집니다. [지원 매트릭스](docs/ko/support-matrix.md)를 참고하세요.
 
-## Documentation
+## 문서
 
 - [설치 및 업데이트](docs/ko/installation.md)
 - [서버 및 어댑터 설정](docs/ko/configuration.md)
-- [두 OMP 세션 Quick Start](docs/ko/quickstart.md)
-- [도구 인터페이스 및 통신 모델](docs/ko/tools.md)
-- [지원 버전 및 검증 범위](docs/ko/support-matrix.md)
-- [개발 및 테스트](docs/ko/development.md)
+- [두 세션으로 시작하기](docs/ko/quickstart.md)
+- [도구 사용법](docs/ko/tools.md)
+- [연동 방식 비교](docs/ko/support-matrix.md)
+- [연결과 수신 문제 해결](docs/ko/troubleshooting.md)
+- [개발과 테스트](docs/ko/development.md)
 
 ## Development & Testing
 
 ### GitDoc
 
-`gitdoc/`에서 `npm test`로 한영 콘텐츠와 시나리오 결과, 문서 경로를 검사합니다. 화면 조립은 `src/pages/[...locale].astro`, 섹션은 `src/components/`, 문구는 `src/copy.mjs`, 그림과 가이드 목록은 `site.mjs`에서 관리합니다. `src/scenarios.mjs`에 재생할 단계를 정의합니다. 같은 페이지에 `Demo`를 여러 번 배치할 때 각 인스턴스에 서로 다른 `id`를 지정하세요.
+문서 원본은 `docs/ko/`와 `docs/en/`에 있습니다. 새 가이드는 두 언어로 같은 파일명으로 작성하고 `gitdoc/site.mjs`의 `guideGroups`에 파일명에서 확장자를 뺀 이름을 추가합니다. 첫 제목(H1), 다른 언어로 연결하는 링크, 요약 문단 사이에 빈 줄을 둡니다. `prepare.mjs`가 제목과 요약을 페이지 메타데이터로 변환합니다. `gitdoc/src/content/docs/`는 자동 생성됩니다.
+
+`gitdoc/`에서 `npm test`로 번역, 예제, 시나리오, 경로를 검사합니다. 홈은 `src/pages/[...locale].astro`, 문구는 `src/copy.mjs`, 재생 단계는 `src/scenarios.mjs`에서 관리합니다. `Demo`마다 고유한 `id`를 지정합니다. 공통 스타일은 `src/docs.css`, 홈과 재생 컨트롤은 `src/home.css`와 `src/demo.css`에서 수정합니다.
 
 Node.js 24 또는 26에서 `gitdoc/`으로 이동해 `npm ci`와 `npm run dev`를 실행합니다. 배포본은 `npm run build` 후 `npm run preview`로 확인합니다. 출력된 주소에서 `/mayhem-interconnect/ko/`를 여세요. `docs/` 원본을 변경하면 개발 서버를 다시 시작해 가이드와 그림을 갱신합니다. GitHub Pages의 Source를 GitHub Actions로 설정하면 `main`에서 배포합니다.
 

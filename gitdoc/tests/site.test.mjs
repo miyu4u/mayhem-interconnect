@@ -1,12 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { guides, locales, scenes } from "../site.mjs";
 import { guideLink } from "../guide-link.mjs";
 import { copy } from "../src/copy.mjs";
 import { scenarios } from "../src/scenarios.mjs";
 
 for (const lang of Object.keys(locales)) {
+  if (lang !== "en" && lang !== "ko")
+    throw new Error(`Missing translation: ${lang}`);
   test(`${lang}: translation and source coverage`, () => {
     assert.deepEqual(
       Object.keys(copy[lang]).sort(),
@@ -17,10 +19,13 @@ for (const lang of Object.keys(locales)) {
       assert.ok(scene[lang].trim());
       assert.ok(existsSync(`../docs/assets/${scene.file}.svg`), scene.file);
     }
-    for (const guide of guides) {
-      const path = `../docs/${lang}/${guide}.md`;
-      assert.ok(existsSync(path), path);
-    }
+    const sources = readdirSync(`../docs/${lang}`).filter((file) =>
+      file.endsWith(".md"),
+    );
+    assert.deepEqual(
+      guides.map((guide) => `${guide}.md`).sort(),
+      sources.sort(),
+    );
   });
 
   test(`${lang}: the reviewer replies before the requester reads the result`, () => {
@@ -35,7 +40,7 @@ for (const lang of Object.keys(locales)) {
       ],
     );
     assert.deepEqual(
-      traces.slice(1).map(({ steps }) => steps.at(-1)[1]),
+      traces.slice(1).map(({ steps }) => steps.at(-1)?.[1]),
       ["session_id", "inbox", "status"],
     );
     for (const { name, steps } of traces) {
@@ -45,7 +50,33 @@ for (const lang of Object.keys(locales)) {
   });
 }
 
+/** @param {string} path */
+function examples(path) {
+  const source = readFileSync(path, "utf8");
+  return Array.from(
+    source.matchAll(/^```(sh|json|yaml)\n([\s\S]*?)\n```$/gm),
+    ([, lang, body]) => {
+      if (lang === "json") assert.doesNotThrow(() => JSON.parse(body), path);
+      return { lang, body };
+    },
+  );
+}
+
+test("English and Korean readers can run the same commands and tool calls", () => {
+  for (const guide of guides) {
+    assert.deepEqual(
+      examples(`../docs/ko/${guide}.md`),
+      examples(`../docs/en/${guide}.md`),
+      guide,
+    );
+  }
+});
+
 test("guide links preserve locale, fragment and external URLs", () => {
+  assert.equal(
+    guideLink("en", "./installation.md#hermes-agent"),
+    "/mayhem-interconnect/docs/installation/#hermes-agent",
+  );
   assert.equal(
     guideLink("ko", "tools.md#rpc"),
     "/mayhem-interconnect/ko/docs/tools/#rpc",

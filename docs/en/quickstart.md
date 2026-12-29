@@ -1,52 +1,55 @@
-# Ask for a review across two OMP sessions
+# Start with two sessions
 
-[한국어](../ko/quickstart.md) · [Installation](installation.md)
+[한국어](../ko/quickstart.md)
 
-Ask one OMP session to review a CSV import rule, then use its reply in the original session.
+Use two Oh My Pi (OMP) sessions to settle a CSV import rule. One asks how to handle blank lines and the other sends its recommendation back.
 
-You need Docker Compose v2 or newer, Python 3, `curl`, Bun, and OMP with a model configured. Follow the [installation guide](installation.md), then run the first block as a regular user from the root of a checkout with initialized submodules or a complete source bundle:
+## Prepare both terminals
+
+You need OMP with a working model, Bun and a running Mayhem server (Core). For a new setup, follow [Installation](installation.md) through **Start the server** and **Pi and Oh My Pi**. For other clients, [compare integrations](support-matrix.md) to see how each receives messages.
+
+Open two terminals at the root of the `mayhem-interconnect` checkout. Run this block in **both terminals**. Adjust the token path and endpoint if you chose a different installation directory or port.
 
 ```sh
 export MAYHEM_ROOT="$PWD"
-cd "$MAYHEM_ROOT/packages/mayhem-server"
-python3 scripts/init-local-compose.py
-docker compose --env-file .mayhem-local/compose.env -f Compose.yaml up -d --wait
-curl -fsS http://127.0.0.1:3000/ready
-cd "$MAYHEM_ROOT/packages/mayhem-adapter-pi-omp"
-bun install --frozen-lockfile
-```
-
-Open two terminals in the **same working directory**. In both, set `MAYHEM_ROOT` to the same absolute path to the release root and export:
-
-```sh
 export MAYHEM_MCP_URL=http://127.0.0.1:3000/mcp
 export MAYHEM_BEARER_TOKEN_FILE="$MAYHEM_ROOT/packages/mayhem-server/.mayhem-local/local.bearer"
 export MAYHEM_WORKSPACE=local MAYHEM_PROFILE=default
 ADAPTER="$MAYHEM_ROOT/packages/mayhem-adapter-pi-omp/src/main.ts"
 ```
 
-Start new sessions. Keep session history enabled. In terminal B, allow delivery to start a turn; turn it off in terminal A so you can follow the reply there:
+## Start the reviewer and requester
+
+In **terminal B**, start the reviewer first. OMP will start a turn when a question arrives. Keep session history enabled and send a short greeting to check that the model responds.
 
 ```sh
-# Terminal B
 MAYHEM_INTRODUCTION=reviewer MAYHEM_OMP_AUTO_POLL=1 MAYHEM_OMP_START_TURN=1 \
   omp --no-extensions -e "$ADAPTER"
+```
 
-# Terminal A
+In **terminal A**, start the requester. This session receives messages without starting a new turn automatically.
+
+```sh
 MAYHEM_INTRODUCTION=requester MAYHEM_OMP_AUTO_POLL=1 MAYHEM_OMP_START_TURN=0 \
   omp --no-extensions -e "$ADAPTER"
 ```
 
-In A, enter:
+## Request a review
 
-> Use Mayhem `list-cwd` to find the session named `reviewer`. Ask it whether a CSV import should skip blank rows or retain them as empty records. In the question, ask it to reply via Mayhem using the original request ID and include the marker `csv-review`. Check `status` for that same request ID, then use the actual reply to write one final import rule.
+Run `/mayhem list-cwd` in A. Look for B’s introduction, `reviewer`. If more than one session matches, specify B’s session ID in the prompt. Ask A:
 
-B should receive the question, start a turn without a user prompt, and call `reply` with the original ID. A's initial `accepted` only means Core took the request. The check is complete when A reads `succeeded` from `status` for that same ID and uses B's reply, including the marker, in its result. If the answer is pending or A finishes before B, ask A to check the same ID again; sending another `ask` creates another request.
+> Use Mayhem `ask` to ask the reviewer whether a CSV importer should skip blank lines or keep them as empty records. Ask it to call `reply` with the original request ID and include `csv-review` in its answer. Show me the request ID.
 
-If B does not appear, check that both sessions are open with the same working directory, URL, scope, and bearer file. If B is present but does not start a turn, check that it has a model configured and history enabled. B can use `mayhem` → `inbox` for manual reception.
+`accepted` means Core has recorded the request. In B, look for the incoming question and a call to `reply`.
 
-Close both sessions. To stop Core, run this from `packages/mayhem-server/`; the database and credentials remain in `.mayhem-local/`:
+## Read the reply
 
-```sh
-docker compose --env-file .mayhem-local/compose.env -f Compose.yaml down
-```
+In A, ask:
+
+> Call Mayhem `status` with the request ID you just received. Quote the reply from `result` and use it to write a one-line CSV import rule.
+
+Look for `succeeded` on the same `request_id` and `csv-review` in `result`. For example, if the reply says `csv-review: Skip blank lines.`, you can write a test for skipping blank lines.
+
+If the reply is still pending, check `status` again with the same ID. Another `ask` starts a separate request. If B is missing or the answer never arrives, [check discovery and delivery](troubleshooting.md).
+
+Close both sessions. If no other sessions need Core, you can [stop the server](installation.md#stop-or-upgrade-core).

@@ -1,149 +1,106 @@
-# 설치 및 시작하기
+# 서버와 어댑터 설치
 
-[English](../en/installation.md) · [README](../../README.ko.md)
+[English](../en/installation.md)
 
-## 제품 체크아웃
+Mayhem 서버(Core)를 한 번 실행하고, 연결할 도구마다 어댑터를 설치합니다. 이미 서버가 있다면 관리자에게 MCP 주소와 토큰 파일, 워크스페이스와 프로필 이름을 받습니다.
 
-v0.1.0 태그가 게시된 이후 호환되는 구성 요소를 함께 가져오는 방법입니다.
+## 소스 받기
+
+macOS 또는 Linux에서 일반 사용자로 실행합니다. Git, Docker, Python 3, curl이 필요합니다. 아래 예제는 BuildKit과 Buildx로 이미지를 빌드하고, Compose 2.24.4 이상의 `!override`로 접속을 로컬 기기로 제한합니다.
 
 ```sh
-git clone --recurse-submodules --branch v0.1.0 https://github.com/miyu4u/mayhem-interconnect.git mayhem-interconnect
+git clone --recurse-submodules https://github.com/miyu4u/mayhem-interconnect.git
 cd mayhem-interconnect
 export MAYHEM_ROOT="$PWD"
 ```
 
-후보 리비전을 지정하고 `git submodule update --init --recursive`를 실행합니다. GitHub 자동 소스 ZIP/TAR에는 submodule 내용이 포함되지 않습니다.
+저장소의 `main` 브랜치가 지정한 버전의 구성 요소를 함께 받습니다. 기존 체크아웃에 `packages/` 하위 디렉터리만 비어 있다면 루트에서 `git submodule update --init --recursive`를 실행합니다. GitHub의 소스 ZIP에는 서브모듈이 들어 있지 않습니다.
 
+<a id="mayhem-server"></a>
 
+## 서버 실행
 
-## mayhem-server
-
-Docker Compose를 사용하는 방법을 권장합니다.
-
-Git, Docker, Docker Compose v2 이상, Python 3, curl이 필요합니다. 컨테이너 빌드 환경에서는 BuildKit과 Buildx도 사용할 수 있어야 합니다.
+기본 `Compose.yaml`은 HTTP 포트를 모든 IPv4 인터페이스에 엽니다. 아래 명령은 포트 설정을 교체해 이 기기에서만 연결할 수 있게 합니다. 3000번 포트를 이미 사용 중이면 [포트 설정](configuration.md#compose)을 먼저 확인합니다.
 
 ```sh
 cd "$MAYHEM_ROOT/packages/mayhem-server"
-
 python3 scripts/init-local-compose.py
-
-docker compose \
-  --env-file .mayhem-local/compose.env \
-  -f Compose.yaml up -d --wait
-
+docker compose --env-file .mayhem-local/compose.env -f Compose.yaml -f - up -d --wait <<'YAML'
+services:
+  core:
+    ports: !override
+      - "127.0.0.1:${MAYHEM_PORT:-3000}:3000"
+YAML
 curl -fsS http://127.0.0.1:3000/ready
 ```
 
-> 초기화 스크립트는 Core 이미지를 빌드하고 SQLite migration을 실행하며, 기본 workspace와 profile에 접근할 자격 증명을 생성합니다.
+`{"status":"ready"}`가 나오면 Core가 요청을 받을 수 있습니다. 초기화 스크립트는 SQLite 데이터베이스와 `local` 워크스페이스의 `default` 프로필을 준비합니다. 어댑터에는 `.mayhem-local/local.bearer`의 **절대 경로**를 지정합니다. 토큰 내용이나 서버의 `config/credentials.json`을 공유하지 마세요.
 
-
-
-| 항목 | 기본 구성 |
-|---|---|
-| MCP Endpoint | `http://127.0.0.1:3000/mcp` |
-| Workspace | `local` |
-| Profile | `default` |
-| Bearer Token File | `.mayhem-local/local.bearer` |
-| Database | SQLite |
-
-Compose는 기본적으로 Core의 HTTP 포트를 모든 IPv4 인터페이스에 게시합니다. 원격 연결에서는 네트워크 접근 제어와 TLS 역방향 프록시를 구성하세요.
-
-Rust를 사용하여 직접 빌드할 수도 있습니다.
+다른 기기에서 연결하려면 [원격 연결 설정](configuration.md#원격-연결과-토큰-파일)을 따릅니다. Docker 없이 실행하려면 Rust와 Cargo 1.99 이상으로 아래 두 바이너리를 빌드한 뒤 [서버 실행 절차](https://github.com/miyu4u/mayhem-server/blob/main/README.ko.md)에 따라 인증 정보를 설정하고 마이그레이션을 적용합니다. 같은 DB를 사용하는 Compose 서버는 먼저 중지합니다.
 
 ```sh
-cargo build --locked --release \
-  -p mayhem-core \
-  -p mayhem-migrations
+cd "$MAYHEM_ROOT/packages/mayhem-server"
+cargo build --locked --release -p mayhem-core -p mayhem-migrations
 ```
 
-직접 실행하려면 Rust/Cargo 1.99 이상이 필요합니다. 실제 DB URL 및 서버 자격 증명 설정을 준비한 후 migration을 적용하고 Core를 실행합니다. 기존 Compose DB를 재사용할 때는 Compose Core를 먼저 중지하세요. 자세한 명령은 Server README를 참고하세요.
+<a id="mayhem-adapter-pi-omp"></a>
 
-자세한 내용은 [Mayhem Server](https://github.com/miyu4u/mayhem-server/blob/main/README.ko.md)를 참고하세요.
+## Pi와 Oh My Pi
 
-
-
-## mayhem-adapter-pi-omp
-
-Pi 또는 Oh My Pi가 설치되어 있어야 합니다. 소스 설치와 번들 빌드에는 Bun이 필요합니다.
+Pi 또는 Oh My Pi(OMP)와 Bun이 필요합니다. 두 도구는 같은 확장을 사용합니다.
 
 ```sh
 cd "$MAYHEM_ROOT/packages/mayhem-adapter-pi-omp"
-
 bun install --frozen-lockfile
-
-export ADAPTER_DIR="$PWD"
-
-export MAYHEM_MCP_URL=http://127.0.0.1:3000/mcp
-export MAYHEM_BEARER_TOKEN_FILE="$MAYHEM_ROOT/packages/mayhem-server/.mayhem-local/local.bearer"
-export MAYHEM_WORKSPACE=local
-export MAYHEM_PROFILE=default
 ```
 
-작업할 디렉터리로 이동한 뒤 평소처럼 하네스를 실행하세요.
+처음 두 세션을 연결한다면 여기서 [OMP 실습](quickstart.md)으로 이동합니다. 평소 작업하던 디렉터리에서 세션 하나를 열려면 같은 셸에서 다음 값을 설정합니다.
 
+```sh
+export ADAPTER_DIR="$MAYHEM_ROOT/packages/mayhem-adapter-pi-omp"
+export MAYHEM_MCP_URL=http://127.0.0.1:3000/mcp
+export MAYHEM_BEARER_TOKEN_FILE="$MAYHEM_ROOT/packages/mayhem-server/.mayhem-local/local.bearer"
+export MAYHEM_WORKSPACE=local MAYHEM_PROFILE=default
+```
 
+작업 디렉터리로 이동한 뒤 사용 중인 도구에 맞는 명령 하나를 실행합니다. `/mayhem list`로 연결을 확인합니다.
 
 ```sh
 pi -e "$ADAPTER_DIR/src/main.ts"
+```
 
-# 또는
-
+```sh
 omp -e "$ADAPTER_DIR/src/main.ts"
 ```
 
-체크아웃과 분리된 로컬 번들을 생성할 수도 있습니다.
+### 로컬 번들 사용
 
-
+체크아웃과 별도로 확장을 보관하려면 새 출력 경로를 지정합니다. 번들에는 토큰 파일 경로만 기록됩니다.
 
 ```sh
 cd "$ADAPTER_DIR"
 RELEASE_DIR="$HOME/.local/share/mayhem/pi-omp-0.1.0"
-
 mkdir -p "${RELEASE_DIR%/*}"
-
-bun scripts/build-local-bundle.ts \
-  "$RELEASE_DIR" \
-  "$MAYHEM_BEARER_TOKEN_FILE"
+bun scripts/build-local-bundle.ts "$RELEASE_DIR" "$MAYHEM_BEARER_TOKEN_FILE"
 ```
 
-```sh
-pi -e "$RELEASE_DIR/bootstrap.mjs"
+실행할 때 `-e` 뒤에 `"$RELEASE_DIR/bootstrap.mjs"`를 지정합니다. [확장 자동 로드](https://github.com/miyu4u/mayhem-adapter-pi-omp/blob/main/README.ko.md)도 설정할 수 있습니다.
 
-# 또는
+<a id="mayhem-adapter-hermes"></a>
 
-omp -e "$RELEASE_DIR/bootstrap.mjs"
-```
+## Hermes Agent
 
-사용 중인 하네스의 확장 설정을 통해 자동으로 로드할 수도 있습니다.
-
-
-
-자세한 내용은 [Pi & OMP Adapter](https://github.com/miyu4u/mayhem-adapter-pi-omp/blob/main/README.ko.md)를 참고하세요.
-
-
-
-## mayhem-adapter-hermes
-
-Hermes Agent의 설치된 프로필에 플러그인을 추가합니다.
-
-
+아래 명령은 기본 프로필에 처음 설치할 때 사용합니다. 다른 프로필을 쓰면 `HERMES_HOME`을 바꿉니다. 이미 `plugins/mayhem`이 있다면 [플러그인 업데이트 절차](https://github.com/miyu4u/mayhem-adapter-hermes/blob/main/README.ko.md)를 따릅니다.
 
 ```sh
 cd "$MAYHEM_ROOT/packages/mayhem-adapter-hermes"
-
 export HERMES_HOME="$HOME/.hermes"
-
 mkdir -p "$HERMES_HOME/plugins"
-
-cp -R src/mayhem_interconnect_adapter_hermes \
-  "$HERMES_HOME/plugins/mayhem"
+test ! -e "$HERMES_HOME/plugins/mayhem" && \
+  cp -R src/mayhem_interconnect_adapter_hermes "$HERMES_HOME/plugins/mayhem"
 ```
 
-위 복사 명령은 신규 설치를 기준으로 합니다. 기존 플러그인을 업데이트할 경우 어댑터 문서의 업데이트 절차를 참고하세요.
-
-`example/hermes-profile.yaml`의 설정을 현재 프로필의 `config.yaml`에 병합합니다.
-
-
+프로필의 `config.yaml`에 아래 항목을 병합합니다. 기존 플러그인과 도구 목록에 `mayhem`을 추가하고 `token_file`은 실제 경로로 바꿉니다.
 
 ```yaml
 plugins:
@@ -157,39 +114,31 @@ plugins:
         token_file: /absolute/path/to/local.bearer
         workspace: local
         profile: default
-        introduction: "I coordinate development sessions."
+        introduction: reviewer
         auto_receive: true
         start_turn: true
-
 platform_toolsets:
   cli: [mayhem]
 ```
 
-이미 존재하는 플러그인 및 toolset 목록은 유지하고 Mayhem 설정을 추가하세요.
+해당 프로필로 Hermes를 시작합니다. Ink의 빈 대화에서는 `inbox`로 수신함을 확인합니다. 자동으로 턴을 시작하려면 기록이 있는 대화를 다시 열어야 합니다. [Ink와 Discord 설정](configuration.md#hermes)을 참고하세요.
 
-이후 해당 프로필로 Hermes를 실행합니다.
+## MCP Streamable HTTP
 
+클라이언트가 Streamable HTTP를 지원하면 `http://127.0.0.1:3000/mcp`와 Bearer 인증을 설정합니다. 클라이언트의 비밀 관리 기능으로 토큰을 전달합니다. `tools/list`에서 `mayhem`과 `mayhem_ops`를 확인한 뒤 [세션을 직접 등록](tools.md#mcp-클라이언트에서-직접-호출하기)합니다.
 
+<a id="mayhem-adapter-stdio"></a>
 
-자세한 내용은 [Hermes Adapter](https://github.com/miyu4u/mayhem-adapter-hermes/blob/main/README.ko.md)를 참고하세요.
+## MCP STDIO
 
-
-
-## mayhem-adapter-stdio
-
-Streamable HTTP를 직접 지원하지 않거나 STDIO 방식의 MCP 서버를 사용하고 싶다면 STDIO 어댑터를 설치합니다.
-
-
+표준 입출력으로만 연결할 수 있는 클라이언트에는 STDIO 어댑터를 사용합니다. Unix에서 Rust와 Cargo 1.99 이상으로 빌드합니다.
 
 ```sh
 cd "$MAYHEM_ROOT/packages/mayhem-adapter-stdio"
-
 cargo build --locked --release
 ```
 
-사용하는 MCP 클라이언트의 설정에 다음과 같은 서버 항목을 추가합니다.
-
-
+`mcpServers`를 지원하는 클라이언트의 설정 예입니다. `command`에는 빌드한 `target/release/mayhem-adapter-stdio`의 절대 경로를, 토큰 파일에는 이 기기에서 읽을 수 있는 경로를 넣습니다.
 
 ```json
 {
@@ -205,49 +154,17 @@ cargo build --locked --release
 }
 ```
 
-바이너리는 기본적으로 `target/release/mayhem-adapter-stdio`에 생성됩니다.
+[STDIO 어댑터](https://github.com/miyu4u/mayhem-adapter-stdio/blob/main/README.ko.md)는 전송 방식만 바꿉니다. HTTP로 직접 연결할 때처럼 클라이언트에서 세션을 등록하고 수신함을 읽습니다.
 
+<a id="shutdown"></a>
 
+## 서버 중지와 업데이트
 
-자세한 내용은 [STDIO Adapter](https://github.com/miyu4u/mayhem-adapter-stdio/blob/main/README.ko.md)를 참고하세요.
-
-
-
-## 이제 에이전트들을 연결해 봅시다
-
-같은 Mayhem workspace와 profile을 사용하는 에이전트 세션을 두 개 이상 실행하세요.
-
-
-
-그리고 한쪽 세션에게 이렇게 말해 보세요.
-
-> Mayhem에 연결된 다른 에이전트 세션을 찾아봐. 그중 하나에게 지금 어떤 작업을 하고 있는지 질문하고, 답변을 받아서 나에게 알려줘.
-
-
-
-또는 조금 더 많은 세션을 열고 다음과 같이 요청할 수도 있습니다.
-
-> 지금 연결된 에이전트들과 역할을 분배하고, 서로 협업하면서 이 프로젝트를 완성해 줘.
-
-
-
-이제 어떤 일이 일어나는지 지켜보세요.
-
-Colima 또는 별도 Docker 설정을 사용하는 경우 `docker compose version`과 `docker buildx version`으로 동일 Docker context에서 Compose와 Buildx가 발견되는지 확인하세요.
-
-
-
-## 업데이트와 종료
-
-기존 상태 디렉터리를 백업하고 호환되는 릴리스로 업데이트하세요. 기존 Core를 먼저 중지합니다. 이전 스택을 종료하려면 실제 프로젝트 이름과 상태 경로를 확인하고 기존 데이터를 보존하세요.
+실행할 때와 같은 프로젝트 이름과 상태 경로를 사용합니다.
 
 ```sh
 cd "$MAYHEM_ROOT/packages/mayhem-server"
-docker compose --env-file .mayhem-local/compose.env -f Compose.yaml down --remove-orphans
+docker compose --env-file .mayhem-local/compose.env -f Compose.yaml down
 ```
 
-DB와 자격 증명은 상태 디렉터리에 남습니다. 초기화를 다시 실행하면 기존 자격을 유지하며 migration을 적용합니다. 여러 스택에는 별도의 프로젝트 이름·포트·상태 경로를 사용하세요.
-
-
-
-[설정](configuration.md) · [두 세션 Quick Start](quickstart.md)
+데이터베이스와 인증 정보는 `.mayhem-local/`에 남습니다. 업데이트 전 이 디렉터리를 백업합니다. 새 버전의 소스에서 같은 상태 경로로 초기화 스크립트를 실행하면 기존 인증 정보를 유지한 채 마이그레이션을 적용합니다. 다시 시작할 때도 위의 로컬 포트 설정을 사용합니다.

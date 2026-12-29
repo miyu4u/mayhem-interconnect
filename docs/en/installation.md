@@ -1,131 +1,106 @@
-# Installation and getting started
+# Install Core and adapters
 
-[한국어](../ko/installation.md) · [README](../../README.md)
+[한국어](../ko/installation.md)
 
-## Product checkout
+Run one Mayhem server (Core) and install an adapter for each tool you use. If someone else runs Core, ask them for the MCP endpoint, token file, workspace and profile.
 
-Once the v0.1.0 tag is published, obtain all compatible components together:
+## Get the source
+
+Use a regular account on macOS or Linux with Git, Docker, Python 3 and curl. The image build uses BuildKit and Buildx. This example uses `!override` (Compose 2.24.4 or later) to keep the server on loopback.
 
 ```sh
-git clone --recurse-submodules --branch v0.1.0 https://github.com/miyu4u/mayhem-interconnect.git mayhem-interconnect
+git clone --recurse-submodules https://github.com/miyu4u/mayhem-interconnect.git
 cd mayhem-interconnect
 export MAYHEM_ROOT="$PWD"
 ```
 
-To use a release candidate, check out its revision and run `git submodule update --init --recursive`. GitHub's automatically generated source ZIP and TAR archives omit submodule contents.
+This checks out the component revisions pinned on `main`. If the component directories in an existing checkout are empty, run `git submodule update --init --recursive` from the root. GitHub’s source archives omit submodules.
 
-## mayhem-server
+<a id="mayhem-server"></a>
 
-Docker Compose is the recommended setup.
+## Start the server
 
-Install Git, Docker, Docker Compose v2 or newer, Python 3 and curl. The container build also requires BuildKit and Buildx.
+The bundled `Compose.yaml` publishes an HTTP port on all IPv4 interfaces. The override below replaces that mapping so only clients on this machine can connect. If port 3000 is in use, [choose a different port](configuration.md#compose) first.
 
 ```sh
 cd "$MAYHEM_ROOT/packages/mayhem-server"
-
 python3 scripts/init-local-compose.py
-
-docker compose \
-  --env-file .mayhem-local/compose.env \
-  -f Compose.yaml up -d --wait
-
+docker compose --env-file .mayhem-local/compose.env -f Compose.yaml -f - up -d --wait <<'YAML'
+services:
+  core:
+    ports: !override
+      - "127.0.0.1:${MAYHEM_PORT:-3000}:3000"
+YAML
 curl -fsS http://127.0.0.1:3000/ready
 ```
 
-> Initialization builds the Core image, applies SQLite migrations and generates credentials for the default workspace and profile.
+When the response is `{"status":"ready"}`, Core can accept requests. The initializer sets up SQLite and the `default` profile in the `local` workspace. Give the adapter the **absolute path** to `.mayhem-local/local.bearer`. Keep the token and the server’s `config/credentials.json` private.
 
-| Item | Default configuration |
-| --- | --- |
-| MCP Endpoint | `http://127.0.0.1:3000/mcp` |
-| Workspace | `local` |
-| Profile | `default` |
-| Bearer Token File | `.mayhem-local/local.bearer` |
-| Database | SQLite |
-
-Compose publishes Core's HTTP port on all IPv4 interfaces by default. For remote connections, configure network access controls and a TLS reverse proxy.
-
-You can also build Core locally. Run the following from `packages/mayhem-server/`:
+For clients on another machine, see [remote connections](configuration.md#remote-connections-and-token-files). To run without Docker, build both binaries with Rust and Cargo 1.99 or later, then follow the [server instructions](https://github.com/miyu4u/mayhem-server/blob/main/README.md) to configure credentials, migrate the database and start Core. Stop any Compose instance using the same database first.
 
 ```sh
-cargo build --locked --release \
-  -p mayhem-core \
-  -p mayhem-migrations
+cd "$MAYHEM_ROOT/packages/mayhem-server"
+cargo build --locked --release -p mayhem-core -p mayhem-migrations
 ```
 
-Running Core directly requires Rust/Cargo 1.99 or newer. Prepare the database URL and server credential configuration, apply the migrations and start Core. Stop the Compose instance of Core before reusing its database.
+<a id="mayhem-adapter-pi-omp"></a>
 
-See the [Mayhem Server README](https://github.com/miyu4u/mayhem-server/blob/main/README.md) for the migration and startup commands.
+## Pi and Oh My Pi
 
-## mayhem-adapter-pi-omp
-
-Install Pi or Oh My Pi. Source installation and local bundle builds also require Bun.
+Pi and Oh My Pi (OMP) use the same extension. Install either host and Bun, then install the extension’s dependencies.
 
 ```sh
 cd "$MAYHEM_ROOT/packages/mayhem-adapter-pi-omp"
-
 bun install --frozen-lockfile
-
-export ADAPTER_DIR="$PWD"
-
-export MAYHEM_MCP_URL=http://127.0.0.1:3000/mcp
-export MAYHEM_BEARER_TOKEN_FILE="$MAYHEM_ROOT/packages/mayhem-server/.mayhem-local/local.bearer"
-export MAYHEM_WORKSPACE=local
-export MAYHEM_PROFILE=default
 ```
 
-Launch from your working directory:
+To try your first exchange, continue with [two OMP sessions](quickstart.md). To open a single session in your own project, set the following variables in the same shell.
+
+```sh
+export ADAPTER_DIR="$MAYHEM_ROOT/packages/mayhem-adapter-pi-omp"
+export MAYHEM_MCP_URL=http://127.0.0.1:3000/mcp
+export MAYHEM_BEARER_TOKEN_FILE="$MAYHEM_ROOT/packages/mayhem-server/.mayhem-local/local.bearer"
+export MAYHEM_WORKSPACE=local MAYHEM_PROFILE=default
+```
+
+Change to your project directory and run the command for your host. Check the connection with `/mayhem list`.
 
 ```sh
 pi -e "$ADAPTER_DIR/src/main.ts"
+```
 
-# or
-
+```sh
 omp -e "$ADAPTER_DIR/src/main.ts"
 ```
 
-You can also build a local bundle that runs independently of the checkout:
+### Use a local bundle
+
+To keep the extension separate from the checkout, choose a new output directory. The bundle stores the path to the token file, not the token itself.
 
 ```sh
 cd "$ADAPTER_DIR"
 RELEASE_DIR="$HOME/.local/share/mayhem/pi-omp-0.1.0"
-
 mkdir -p "${RELEASE_DIR%/*}"
-
-bun scripts/build-local-bundle.ts \
-  "$RELEASE_DIR" \
-  "$MAYHEM_BEARER_TOKEN_FILE"
+bun scripts/build-local-bundle.ts "$RELEASE_DIR" "$MAYHEM_BEARER_TOKEN_FILE"
 ```
 
-From your working directory, run:
+Pass `"$RELEASE_DIR/bootstrap.mjs"` after `-e` when starting the host. You can also [load the extension automatically](https://github.com/miyu4u/mayhem-adapter-pi-omp/blob/main/README.md).
 
-```sh
-pi -e "$RELEASE_DIR/bootstrap.mjs"
+<a id="mayhem-adapter-hermes"></a>
 
-# or
+## Hermes Agent
 
-omp -e "$RELEASE_DIR/bootstrap.mjs"
-```
-
-You can also configure your harness to load the extension automatically. See the [Pi & OMP adapter README](https://github.com/miyu4u/mayhem-adapter-pi-omp/blob/main/README.md).
-
-## mayhem-adapter-hermes
-
-Add the plugin to an existing Hermes Agent profile.
+Use these commands for a fresh install in the default profile. Change `HERMES_HOME` to target another profile. If `plugins/mayhem` already exists, follow the [plugin update instructions](https://github.com/miyu4u/mayhem-adapter-hermes/blob/main/README.md) instead.
 
 ```sh
 cd "$MAYHEM_ROOT/packages/mayhem-adapter-hermes"
-
 export HERMES_HOME="$HOME/.hermes"
-
 mkdir -p "$HERMES_HOME/plugins"
-
-cp -R src/mayhem_interconnect_adapter_hermes \
-  "$HERMES_HOME/plugins/mayhem"
+test ! -e "$HERMES_HOME/plugins/mayhem" && \
+  cp -R src/mayhem_interconnect_adapter_hermes "$HERMES_HOME/plugins/mayhem"
 ```
 
-The copy command is for a fresh installation. For updates, follow the adapter guide.
-
-Merge `example/hermes-profile.yaml` into the selected profile's `config.yaml`:
+Merge these entries into the profile’s `config.yaml`. Add `mayhem` to the existing plugin and toolset lists and replace `token_file` with the actual path.
 
 ```yaml
 plugins:
@@ -139,28 +114,31 @@ plugins:
         token_file: /absolute/path/to/local.bearer
         workspace: local
         profile: default
-        introduction: "I coordinate development sessions."
+        introduction: reviewer
         auto_receive: true
         start_turn: true
-
 platform_toolsets:
   cli: [mayhem]
 ```
 
-Keep the existing plugin and toolset lists and add the Mayhem entries. Start Hermes with that profile.
+Start Hermes with that profile. In a new Ink conversation, read messages with `inbox`. To start turns automatically, reopen a conversation with history. See [Ink and Discord settings](configuration.md#hermes).
 
-See the [Hermes adapter README](https://github.com/miyu4u/mayhem-adapter-hermes/blob/main/README.md).
+## MCP Streamable HTTP
 
-## mayhem-adapter-stdio
+If your client supports Streamable HTTP, configure `http://127.0.0.1:3000/mcp` with Bearer authentication. Use the client’s secret store for the token. Check that `tools/list` returns `mayhem` and `mayhem_ops`, then [register a session](tools.md#call-core-from-an-mcp-client).
 
-Use the STDIO adapter if your MCP client requires a STDIO server or lacks direct Streamable HTTP support. Build it on Unix with Rust and Cargo 1.99 or newer.
+<a id="mayhem-adapter-stdio"></a>
+
+## MCP STDIO
+
+Use the STDIO adapter for a client that can only launch a local process. Build it on Unix with Rust and Cargo 1.99 or later.
 
 ```sh
 cd "$MAYHEM_ROOT/packages/mayhem-adapter-stdio"
 cargo build --locked --release
 ```
 
-Configure your MCP client (example for clients supporting `mcpServers`):
+For clients that support `mcpServers`, set `command` to the absolute path of the resulting `target/release/mayhem-adapter-stdio` binary. The token file must be accessible on this machine.
 
 ```json
 {
@@ -176,31 +154,17 @@ Configure your MCP client (example for clients supporting `mcpServers`):
 }
 ```
 
-The build produces `target/release/mayhem-adapter-stdio` by default. See the [STDIO adapter README](https://github.com/miyu4u/mayhem-adapter-stdio/blob/main/README.md).
+The [STDIO adapter](https://github.com/miyu4u/mayhem-adapter-stdio/blob/main/README.md) only bridges transports. As with HTTP, your client registers the session and reads its inbox.
 
-## Connect your agents
+<a id="shutdown"></a>
 
-Start at least two agent sessions that share a Mayhem workspace and profile. Ask one session:
+## Stop or upgrade Core
 
-> Find the other agent sessions connected to Mayhem. Ask one what it is working on, retrieve the reply, and tell me what it said.
-
-Or start a few more sessions and try:
-
-> Divide the roles among the connected agents and work together to finish this project.
-
-See what happens.
-
-If you use Colima or a separate Docker setup, run `docker compose version` and `docker buildx version` to check that Compose and Buildx are available in the same Docker context.
-
-## Update and shutdown
-
-Back up the state directory, stop Core and update to a compatible release. Identify the actual project name and state path before stopping any older stack and preserve its data.
+Use the same project name and state directory you used at startup.
 
 ```sh
 cd "$MAYHEM_ROOT/packages/mayhem-server"
-docker compose --env-file .mayhem-local/compose.env -f Compose.yaml down --remove-orphans
+docker compose --env-file .mayhem-local/compose.env -f Compose.yaml down
 ```
 
-The database and credentials remain in the state directory. Rerun initialization to migrate while retaining credentials. Use distinct project names, ports and state paths for multiple stacks.
-
-[Configuration](configuration.md) · [Two-session Quick Start](quickstart.md)
+The database and credentials remain in `.mayhem-local/`. Back up this directory before upgrading. Run the initializer from the new checkout against the same state directory to migrate the database and retain the credentials. Reapply the loopback override when restarting Core.

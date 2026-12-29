@@ -1,18 +1,10 @@
 # Mayhem Interconnect
 
-[한국어](README.ko.md)
+[한국어](README.ko.md) · [Documentation](https://miyu4u.github.io/mayhem-interconnect/) · [Start with two sessions](docs/en/quickstart.md)
 
-> Witness the glorious chaos of agents working together.
+Mayhem Interconnect lets AI sessions exchange messages across tools and machines. For example, an OMP session can ask a reviewer in another terminal to check a change, run tests and read the reply by request ID.
 
-![Six-session Cooperation](docs/assets/01-six-session-cooperation.svg)
-
-## Overview
-
-Mayhem Interconnect adds a session-level communication and message-relay layer to AI agent harnesses. Individual sessions — rather than entire agents — can find peers in the same directory, elsewhere on the same machine, or on another reachable machine or network. They can exchange messages and work together in harmony.
-
-Or... not so harmoniously.
-
-Choose the models, roles, workspaces, organizational structures and ways of working that suit you.
+![Six independent sessions exchanging messages through one Mayhem server](docs/assets/01-six-session-cooperation.svg)
 
 ## Key Features
 
@@ -114,7 +106,7 @@ Core listens on `0.0.0.0:3000` inside the container. The examples above publish 
 - **Docker Compose:** Replace `MAYHEM_PUBLISH_HOST=127.0.0.1` with `MAYHEM_PUBLISH_HOST=0.0.0.0` and run the `up` command.
 - **Docker run:** Replace `-p 127.0.0.1:3000:3000` with `-p 0.0.0.0:3000:3000` in the Core command. Recreate an existing container with the same data and configuration mounts.
 
-`0.0.0.0` is a listening address. On another machine, set `MAYHEM_MCP_URL` to the server's actual address, for example `http://192.168.1.10:3000/mcp`. HTTP sends the bearer token in plain text, so restrict access to a VPN or connect over HTTPS through a TLS reverse proxy.
+Restrict access to the server port and use a TLS reverse proxy. On another machine, set `MAYHEM_MCP_URL` to the proxy endpoint, for example `https://mayhem.example.org/mcp`. Plain HTTP exposes the bearer token. The STDIO adapter requires HTTPS outside loopback.
 
 #### Connect an adapter
 
@@ -156,7 +148,7 @@ Give your agent the following instruction:
 
 Use this alternative to build the pinned release from source in a separate checkout. Stop any server using port 3000 first.
 
-The clone command uses the `v0.1.0` tag. If the tag is unavailable, use a release candidate checkout at the selected revision and run the setup commands from its `packages/mayhem-server/` directory.
+The `v0.1.0` Compose file publishes HTTP on all IPv4 interfaces. For a local-only setup with the current component pins, follow [the installation guide](docs/en/installation.md) instead.
 
 ```sh
 git clone --recurse-submodules --branch v0.1.0 https://github.com/miyu4u/mayhem-interconnect.git mayhem-interconnect
@@ -170,10 +162,10 @@ You need Git, Docker, Compose v2 or newer, BuildKit/Buildx, Python 3 and curl. T
 
 | Component | Installation |
 |---|---|
-| Server (Compose / Native) | [Guide](docs/en/installation.md#mayhem-server) |
-| Pi / OMP | [Guide](docs/en/installation.md#mayhem-adapter-pi-omp) |
-| Hermes | [Guide](docs/en/installation.md#mayhem-adapter-hermes) |
-| STDIO MCP | [Guide](docs/en/installation.md#mayhem-adapter-stdio) |
+| Server (Compose / Native) | [Guide](docs/en/installation.md#start-the-server) |
+| Pi / OMP | [Guide](docs/en/installation.md#pi-and-oh-my-pi) |
+| Hermes | [Guide](docs/en/installation.md#hermes-agent) |
+| STDIO MCP | [Guide](docs/en/installation.md#mcp-stdio) |
 
 Start two sessions in the same workspace and profile and ask one of them:
 
@@ -433,7 +425,7 @@ The checks used real harness processes and native session histories with scripte
 
 ## Compatibility & Limitations
 
-| Harness | Observed test version |
+| Harness | v0.1.0 candidate test version |
 |---|---|
 | Pi | 1.8.0 |
 | Oh My Pi | 19.4.8 |
@@ -450,13 +442,16 @@ See the [support matrix](docs/en/support-matrix.md).
 - [Two-session OMP quickstart](docs/en/quickstart.md)
 - [Tool interface and communication model](docs/en/tools.md)
 - [Compatibility and validation](docs/en/support-matrix.md)
+- [Troubleshoot delivery](docs/en/troubleshooting.md)
 - [Development and testing](docs/en/development.md)
 
 ## Development & Testing
 
 ### GitDoc
 
-Run `npm test` in `gitdoc/` to check translations, source files, scenario results and guide links. Compose sections in `src/pages/[...locale].astro`. Edit `src/copy.mjs` for text, `site.mjs` for guides and scenes, and `src/scenarios.mjs` for demo steps. Give each `Demo` a unique `id` when embedding multiple instances.
+Edit `docs/en/` and `docs/ko/`, not the generated `gitdoc/src/content/docs/`. To add a guide, use the same filename in both languages and add its slug to `guideGroups` in `gitdoc/site.mjs`. Start each file with an H1, the link to its translation and a short summary paragraph, separated by blank lines. `prepare.mjs` turns the title and summary into page metadata.
+
+In `gitdoc/`, run `npm test` to check translations, examples, scenarios and links. The home page uses `src/pages/[...locale].astro`, `src/copy.mjs` and `src/scenarios.mjs`. Give each `Demo` a unique `id`. Edit `src/docs.css` for shared styles and `src/home.css` or `src/demo.css` for the introduction and playback controls.
 
 From `gitdoc/` with Node.js 24 or 26, run `npm ci` and `npm run dev`. For a production preview run `npm run build` followed by `npm run preview`. Open `/mayhem-interconnect/` on the printed origin. Restart after editing `docs/` to refresh the generated guides and illustrations. Select GitHub Actions as the Pages source for deployment from `main`.
 

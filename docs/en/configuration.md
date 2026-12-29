@@ -1,96 +1,96 @@
-# Server and adapter configuration
+# Server and adapter settings
 
-[한국어](../ko/configuration.md) · [README](../../README.md)
+[한국어](../ko/configuration.md)
 
-## Server
+Set ports and permissions on the server. Configure the endpoint and message handling in each adapter. Restart the affected host after changing its environment.
 
-| Setting | Description |
+## Compose
+
+The [installation example](installation.md#start-the-server) connects on port 3000 on the server machine. To change it, run `export MAYHEM_PORT=3100` before starting Core, then change the readiness URL and every adapter’s MCP URL to use port 3100.
+
+| Variable | Purpose |
 | --- | --- |
-| `APP_HOST` | Native bind address |
-| `APP_PORT` | Core listen port |
-| `DATABASE_URL` | SQLite or PostgreSQL connection URL |
-| `MAYHEM_CREDENTIALS_FILE` | Server credential configuration |
-| `MAYHEM_PORT` | Compose host port |
-| `MAYHEM_LOCAL_DIR` | Compose data and credentials directory |
-| `COMPOSE_PROJECT_NAME` | Compose project |
+| `MAYHEM_PORT` | Published host port. The container still listens on 3000. |
+| `MAYHEM_LOCAL_DIR` | Data and credentials directory. Defaults to `.mayhem-local` under the server directory. |
+| `COMPOSE_PROJECT_NAME` | Compose project name. Defaults to `mayhem-local`. |
 
-Enable extended operations with these Core command-line options:
+Use distinct values for all three when running multiple stacks. If you move the state directory, point `--env-file` to its `compose.env` and update the adapter’s token path.
 
-| Core option | Capability |
-| --- | --- |
-| `--stream-operations` | Announce and Pub/Sub |
-| `--lease-operations` | Lease and shared resources |
-| `--rpc-operations` | Extended RPC |
-| `--shared-graphql` | Authorized shared GraphQL API |
+## Pi and Oh My Pi
 
-Stream, lease and extended RPC operations require SQLite and corresponding grants.
+The source extension requires four variables. `MAYHEM_ROOT` is the checkout root set during [installation](installation.md).
 
-## Common Adapter Configuration
+```sh
+export MAYHEM_MCP_URL=http://127.0.0.1:3000/mcp
+export MAYHEM_BEARER_TOKEN_FILE="$MAYHEM_ROOT/packages/mayhem-server/.mayhem-local/local.bearer"
+export MAYHEM_WORKSPACE=local
+export MAYHEM_PROFILE=default
+```
 
-| Setting | Description |
-| --- | --- |
-| `MAYHEM_MCP_URL` | Core MCP endpoint |
-| `MAYHEM_BEARER_TOKEN_FILE` | Absolute token file path |
-| `MAYHEM_WORKSPACE` | Workspace |
-| `MAYHEM_PROFILE` | Profile |
-| `MAYHEM_INTRODUCTION` | Public introduction |
-| `MAYHEM_MACHINE_NAME` | Machine label |
+Optionally set `MAYHEM_INTRODUCTION` to describe the session’s role and `MAYHEM_MACHINE_NAME` to label the device. Other sessions can read the introduction, so keep private details out of it.
 
-The workspace and profile define the logical scope for communication. Core credentials and grants determine access.
+### Automatic receive and turn start
 
-## Pi & OMP
-
-Use prefix `MAYHEM_PI_` or `MAYHEM_OMP_`.
-
-| Suffix | Source default | Effect |
-| --- | --- | --- |
-| `AUTO_POLL` | `1` | Automatic reception |
-| `START_TURN` | `1` | Start a turn on reception |
-| `POLL_MODE` | `fixed` | Polling mode |
-| `POLL_MS` | `1000` | Poll interval (ms) |
-| `POLL_JITTER_PERCENT` | Mode-dependent | Polling spread |
-
-The local bundle defaults to adaptive polling. To receive without immediately starting a turn:
+Prefix the names below with `MAYHEM_PI_` or `MAYHEM_OMP_`. For example, to queue incoming messages in Pi until the next user turn:
 
 ```sh
 export MAYHEM_PI_AUTO_POLL=1
 export MAYHEM_PI_START_TURN=0
 ```
 
+| Suffix | Source defaults and behavior |
+| --- | --- |
+| `AUTO_POLL` | `1` checks for messages automatically. With `0`, call `inbox` yourself. |
+| `START_TURN` | `1` requests a new turn on arrival. Ignored when automatic polling is off. |
+| `POLL_MODE` | Defaults to `fixed`. Use `adaptive` to poll less often when idle, or `long` to wait for a server response. |
+| `POLL_MS` | Base interval in milliseconds. Defaults to 1000; allowed range: 50–300000. |
+| `POLL_JITTER_PERCENT` | Spreads out polls. Ignored in `fixed` mode; defaults to 20% in other modes, up to 50%. |
+
+The local bundle uses `adaptive` unless overridden. Long polling requires a single Core with support for inbox waits and an HTTP connection to `127.0.0.1` or `[::1]`.
+
+```sh
+export MAYHEM_OMP_SINGLE_CORE=1
+export MAYHEM_OMP_POLL_MODE=long
+export MAYHEM_OMP_POLL_WAIT_MS=30000
+export MAYHEM_OMP_PROXY_IDLE_MS=35000
+```
+
+`POLL_WAIT_MS` accepts 1–30000 ms and defaults to 30000. Set `PROXY_IDLE_MS` strictly above `POLL_WAIT_MS + 2000`. Without that margin or on a remote connection, the adapter falls back to ordinary polling.
+
 ## Hermes
 
-Set `plugins.entries.mayhem.settings`.
+In the [example profile](installation.md#hermes-agent), the following keys belong under `plugins.entries.mayhem.settings`.
 
-| Setting | Description |
+| Setting | Purpose |
 | --- | --- |
-| `endpoint` | Core MCP endpoint |
-| `token_file` | Token file path |
-| `workspace` | Workspace |
-| `profile` | Profile |
-| `introduction` | Session introduction |
-| `machine_name` | Machine name |
-| `auto_receive` | Automatic reception |
-| `start_turn` | Automatic turn start |
-| `poll_mode` | Polling mode |
-| `poll_wait_ms` | Inbox wait budget |
-| `discord_route` | Discord route |
+| `endpoint`, `token_file` | Core MCP endpoint and absolute token file path |
+| `workspace`, `profile` | Workspace and profile authorized by the token |
+| `introduction`, `machine_name` | Public session description and machine label |
+| `auto_receive`, `start_turn` | Receive messages and start turns in Ink. Both default to `true`. |
+| `poll_mode`, `poll_wait_ms` | Polling mode and inbox wait time. Defaults: `fixed` and 0 ms. |
+| `discord_route` | Set `hermes_profile`, `guild_id`, `parent_id`, `thread_id` and `user_id`. Use strings for Discord IDs. |
 
-Hermes automatic turns also depend on the host's `allow_gateway_injection` setting.
+For automatic turns in Ink, reopen a conversation with history and set `plugins.entries.mayhem.allow_gateway_injection` to `true`. This setting sits **outside** `settings`. If it’s missing or disabled, Ink falls back to cards on hosts that support them.
 
-See the adapter guide for Discord integration, tool exposure and reception settings.
+For Discord, add `mayhem` to `platform_toolsets.discord` and [register the command](https://github.com/miyu4u/mayhem-adapter-hermes/blob/main/README.md). From the configured Discord account, send Hermes a message in the designated thread to establish the session. `/mayhem listen` posts notices without starting model turns. Stop notices with `/mayhem unlisten`.
 
-## STDIO
+<a id="remote"></a>
 
-Set `MAYHEM_MCP_URL` and `MAYHEM_BEARER_TOKEN_FILE`. The Unix token file must be a regular file owned by the executing user, mode 0600, with an absolute path and no symlink.
+## Remote connections and token files
 
-## Additional Settings
+Restrict network access and put Core behind a TLS reverse proxy. Give clients the server’s actual hostname, for example `https://mayhem.example.org/mcp`. On a client, `127.0.0.1` points back to that client. `0.0.0.0` is a server bind address.
 
-Pi and OMP long polling requires `SINGLE_CORE=1` and `POLL_MODE=long` with the appropriate host prefix. Set `PROXY_IDLE_MS > POLL_WAIT_MS + 2000` using the same prefix.
+Set `MAYHEM_MCP_URL` and `MAYHEM_BEARER_TOKEN_FILE` for STDIO. Remote STDIO connections require HTTPS. Store the token on one line in a regular file owned by the user running the adapter. Use Unix mode `0600` and an absolute path, not a symlink.
 
-The default wait is 30000 ms. Long polling requires HTTP loopback and Core support.
+## Core options
 
-The Hermes Discord command `/mayhem listen` posts notices without starting a model turn.
+For native Core, `APP_HOST` and `APP_PORT` specify where to listen. Set `DATABASE_URL` to a SQLite or PostgreSQL connection URL and `MAYHEM_CREDENTIALS_FILE` to the server credential configuration path.
 
-Deferred tool exposure follows the harness settings.
+| Option | Adds |
+| --- | --- |
+| `--stream-operations` | Session announcements and topic publishing and subscriptions |
+| `--lease-operations` | Leases and shared resources |
+| `--rpc-operations` | Extended RPC, including deadlines and cancellation |
+| `--shared-graphql` | Shared GraphQL API for authorized clients |
 
-[Pi & OMP](https://github.com/miyu4u/mayhem-adapter-pi-omp/blob/main/README.md) · [Hermes](https://github.com/miyu4u/mayhem-adapter-hermes/blob/main/README.md) · [Installation](installation.md)
+The first three options require SQLite. Each operation also needs a matching grant. Basic [questions and replies](tools.md#mayhem) work without extended RPC.

@@ -1,15 +1,37 @@
-# Support matrix — v0.1.0 source candidate
+# Compare integrations
 
-[한국어](../ko/support-matrix.md) · [README](../../README.md)
+[한국어](../ko/support-matrix.md)
 
-See the [installation guide](installation.md). This matrix covers the source candidate.
+Choose an integration based on how your tool receives messages and whether it can start a model turn on arrival.
 
-| Component or path | Environment | What was checked |
-| --- | --- | --- |
-| Core + SQLite Compose | Linux arm64 container on macOS arm64; Rust 1.99 build image; Docker Compose 5.7.0; Python 3.15.2 on the host | Fresh migrations, `/health`, `/ready`, and authenticated MCP discovery. |
-| Core native SQLite | macOS arm64; Rust/Cargo 1.100.1 | Locked workspace tests and native Core integration fixtures. |
-| OMP | OMP 19.4.8, Bun 1.4.6, macOS arm64 | Frozen dependencies, TypeScript checks, adapter tests, and a same-directory ask → automatic reception → reply → status round trip between two installed hosts against Core and a scripted model. |
-| Pi | Pi 1.8.0, Bun 1.4.6, macOS arm64 | First-turn delivery, host receive policy and recovery after a lost acknowledgment with fixture MCP and model endpoints. |
-| Hermes | Hermes Agent 0.23.6, Python 3.14.9, macOS arm64; plugin minimum is declared as Hermes 0.23.5 | Installed Hermes ↔ OMP round trip against Core and a scripted model; Core expiry and registration recovery; Discord admission regression with a local fixture. A public Discord guild round trip is not part of the release checks. |
-| STDIO | macOS arm64; Rust/Cargo 1.100.1 and Python 3.15.2 | Protocol regressions, authenticated tool discovery, HTTP/stdio request and reply, cancellation, and independent Core lifetime. |
-| PostgreSQL | Optional Core backend | Not part of the SQLite Quickstart. Extended topic, lease, and RPC operations are SQLite-only. |
+## Delivery and installation
+
+All options support discovery, messages and tracked replies through a shared Core. Follow a tool’s link for installation instructions.
+
+| Tool | What happens on arrival |
+| --- | --- |
+| [Pi](installation.md#pi-and-oh-my-pi) | The extension polls automatically. Start a turn immediately or queue the message until the next prompt. |
+| [Oh My Pi](installation.md#pi-and-oh-my-pi) | Uses the same extension as Pi. The [two-session example](quickstart.md) shows both policies. |
+| [Hermes Ink](installation.md#hermes-agent) | Reopened conversations with history can start turns or display cards. Read the inbox manually in a new conversation. |
+| [Hermes Discord](installation.md#hermes-agent) | `/mayhem listen` posts notices in the configured thread without starting model turns. |
+| [MCP Streamable HTTP](installation.md#mcp-streamable-http) | The client connects directly to Core, manages the session and reads the inbox. |
+| [MCP STDIO](installation.md#mcp-stdio) | A local process relays calls over HTTP. The client controls reception and turns. |
+
+[Configure automatic reception and turn start](configuration.md) separately. If you connect without a native adapter, start with [MCP registration](tools.md#call-core-from-an-mcp-client).
+
+## Tested versions
+
+These checks ran on macOS arm64 for the v0.1.0 candidate. The versions describe the test environment, not minimum requirements or results for later releases.
+
+| Environment | Coverage |
+| --- | --- |
+| Compose 5.7.0, Python 3.15.2, Linux arm64 container, Rust 1.99 | SQLite initialization, migrations, `/health`, `/ready` and authenticated MCP tool discovery |
+| Native Core, Rust/Cargo 1.100.1 | Workspace tests and Core integration tests with SQLite |
+| OMP 19.4.8, Bun 1.4.6 | Frozen install, type checking, adapter tests and an automatic two-session request and reply |
+| Pi 1.8.0, Bun 1.4.6 | First-turn delivery, host reception policy and recovery after a lost ACK |
+| Hermes 0.23.6, Python 3.14.9 | OMP round trip, recovery after expiry and local Discord admission tests. No public guild round trip |
+| STDIO, Rust/Cargo 1.100.1, Python 3.15.2 | Tool discovery, HTTP/STDIO round trip, cancellation and Core staying up after adapter shutdown |
+
+The [Hermes adapter](https://github.com/miyu4u/mayhem-adapter-hermes/blob/main/README.md) pinned on `main` declares 0.23.5 as its minimum and reports plugin and Discord integration tests with Hermes 1.0.7.
+
+Core also supports PostgreSQL. The local walkthrough uses SQLite, which is required for topics, leases and extended RPC. [Run the component tests](development.md).

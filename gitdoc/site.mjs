@@ -8,7 +8,7 @@ export const guideGroups = [
   {
     label: "Reference",
     translations: { ko: "참고 자료" },
-    guides: ["configuration", "tools", "development"],
+    guides: ["configuration", "tools", "troubleshooting", "development"],
   },
 ];
 export const guides = guideGroups.flatMap((group) => group.guides);

@@ -1,70 +1,78 @@
 # Development and testing
 
-[한국어](../ko/development.md) · [README](../../README.md)
+[한국어](../ko/development.md)
 
-Each component has its own build and test environment.
+Core and each adapter have separate repositories. Test the component you changed first. If a change affects more than one host, also check delivery between two running sessions.
+
+## Component commands
+
+Each block assumes `MAYHEM_ROOT` points to the [source checkout](installation.md). Run only the blocks you need.
+
+### Server
+
+Use Rust and Cargo 1.99 or later. The [integration tests](https://github.com/miyu4u/mayhem-server/tree/main/app/tests/e2e/) start their own databases and Core processes.
 
 ```sh
-# Server
+cd "$MAYHEM_ROOT/packages/mayhem-server"
 cargo test --locked --workspace
+```
 
-# STDIO
-cargo build --locked
-python3 tests/runtime/test_protocol.py -v
+### Pi and Oh My Pi
 
-# Pi & OMP
+Install dependencies with Bun, then check types and run the tests. [Installed-host tests](https://github.com/miyu4u/mayhem-adapter-pi-omp/tree/main/tests/runtime/) run separately.
+
+```sh
+cd "$MAYHEM_ROOT/packages/mayhem-adapter-pi-omp"
 bun install --frozen-lockfile
 bun run typecheck
 bun run test
+```
 
-# Hermes
+### Hermes
+
+Run unit tests with Python 3.11 or later. For installed Hermes and Discord, see the [plugin checks](https://github.com/miyu4u/mayhem-adapter-hermes/blob/main/docs/testing.md).
+
+```sh
+cd "$MAYHEM_ROOT/packages/mayhem-adapter-hermes"
 PYTHONPATH=src python3 -B -m unittest discover -s tests/unit -v
 ```
 
-Run each command from the corresponding component repository root.
+### STDIO
 
-Separate integration tests cover native host integrations and cross-harness communication.
+Build the debug binary on Unix before running the [protocol tests](https://github.com/miyu4u/mayhem-adapter-stdio/tree/main/tests/runtime/).
 
-## Validation
+```sh
+cd "$MAYHEM_ROOT/packages/mayhem-adapter-stdio"
+cargo build --locked
+python3 tests/runtime/test_protocol.py -v
+```
 
-### Clean Installation
+## Preview the docs
 
-On 2026-12-08, a fresh Compose environment was used to verify the Core build, SQLite migrations, authenticated MCP access and native adapter installation for the release candidate.
+Use Node.js 24 or 26. Edit the Markdown in `docs/en/` and `docs/ko/`, then rebuild. Each build runs `prepare.mjs` and overwrites the generated files in `gitdoc/src/content/docs/`.
 
-### Six-session Cross-harness Validation
+```sh
+cd "$MAYHEM_ROOT/gitdoc"
+npm ci
+npm test
+npm run build
+npm run preview
+```
 
-| Harness | Sessions |
+Open `/mayhem-interconnect/` on the printed origin. For live development use `npm run dev` and restart it after editing the Markdown sources. Test search in the production preview.
+
+## What the integration results cover
+
+On December 8, 2026, a clean Compose install of the release candidate covered the Core build, SQLite migrations, MCP authentication and native adapter installation. Two sessions each of Pi, OMP and Hermes gave 30 distinct sender–recipient pairs.
+
+| Scenario | Passed |
 | --- | ---: |
-| Pi | 2 |
-| Oh My Pi | 2 |
-| Hermes Agent | 2 |
-| Total | 6 |
+| Requests and replies through Compose Core | 30/30 |
+| One-way messages | 30/30 |
+| Requests within one directory | 12/12 |
+| Requests across directories | 18/18 |
+| Total | 90/90 |
 
-The six independent sessions formed 30 directed peer pairs.
+The tests used real host processes and session histories with scripted model responses. These counts measure communication on that candidate. They don’t measure model judgment or establish compatibility with later releases.
 
-| Scenario | Result |
-| --- | ---: |
-| Compose Core RPC Round-trip | 30/30 |
-| Independent IPC | 30/30 |
-| Same-directory RPC | 12/12 |
-| Cross-directory RPC | 18/18 |
-| Total | **90/90** |
-
-The checks used real harness processes and native session histories with scripted model responses. This isolates the behavior of the communication infrastructure from the model's ability to perform the task.
-
-### Reliability & Recovery
-
-Tests cover these contracts and failure scenarios:
-
-- Session expiry and recovery of an existing logical session.
-- Connection failures and lost responses.
-- Message deduplication and idempotency.
-- ACK handling and reception state recovery.
-- Request and reply correlation.
-- Recovery of outbound requests after a process restart.
-- MCP protocol boundaries and request cancellation.
-- Access permissions for credentials and local state files.
-
-See the component tests and the [support matrix](support-matrix.md) for detailed coverage. These results apply to the candidate tested on that date. Validate the final revision separately.
-
-[Server E2E](https://github.com/miyu4u/mayhem-server/tree/main/app/tests/e2e/) · [STDIO](https://github.com/miyu4u/mayhem-adapter-stdio/tree/main/tests/runtime/) · [Pi & OMP](https://github.com/miyu4u/mayhem-adapter-pi-omp/tree/main/tests/runtime/) · [Hermes](https://github.com/miyu4u/mayhem-adapter-hermes/blob/main/docs/testing.md)
+Regression tests cover session expiry and recovery, lost connections and responses, deduplication, ACK retries, reply correlation, outbound recovery after a restart, MCP cancellation and permissions on credential and state files. Check the [tested environments](support-matrix.md) and [run a two-session exchange](quickstart.md) on the revision you changed.
