@@ -29,7 +29,7 @@
   background: var(--tint);
 }
 
-.demo output {
+.demo .progress {
   margin-inline-start: auto;
   font-size: var(--sl-text-sm);
   color: var(--link);

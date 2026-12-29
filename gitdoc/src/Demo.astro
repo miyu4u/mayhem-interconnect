@@ -32,7 +32,13 @@ const traces = scenarios(lang);
     <button type="button" data-reset>
       {text.reset}
     </button>
-    <output data-complete={text.complete}></output>
+    <span class="progress" aria-hidden="true"></span>
+    <output
+      class="sr-only"
+      aria-atomic="true"
+      data-complete={text.complete}
+      data-cleared={text.cleared}
+    ></output>
   </div>
   {traces.map(({ name, steps }, index) => (
     <ol aria-label={name} hidden={index !== 0}>

@@ -11,6 +11,7 @@ export const copy = {
     choose: "Scenario",
     run: "Play",
     reset: "Reset",
+    cleared: "Playback reset.",
     complete: "Finished",
     architecture: "How messages reach a session",
     server:
@@ -34,6 +35,7 @@ export const copy = {
     choose: "예시 선택",
     run: "재생",
     reset: "초기화",
+    cleared: "재생을 초기화했습니다.",
     complete: "재생 완료",
     architecture: "세션 간 메시지 전달 방식",
     server:

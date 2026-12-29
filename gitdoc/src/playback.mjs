@@ -4,6 +4,7 @@ export function mountDemo(root) {
   const select = root.querySelector("select");
   const run = root.querySelector("button[data-run]");
   const reset = root.querySelector("button[data-reset]");
+  const progress = root.querySelector(".progress");
   const output = root.querySelector("output");
   const traces = [...root.querySelectorAll("ol")];
   if (
@@ -11,6 +12,7 @@ export function mountDemo(root) {
     !select ||
     !run ||
     !reset ||
+    !progress ||
     !output ||
     traces.length !== select.length ||
     !traces.length
@@ -26,6 +28,7 @@ export function mountDemo(root) {
 
   const clear = () => {
     window.clearTimeout(timer);
+    progress.textContent = "";
     output.value = "";
     root.querySelector("[aria-current]")?.removeAttribute("aria-current");
     traces.forEach((trace, index) => {
@@ -42,20 +45,30 @@ export function mountDemo(root) {
       let index = reducedMotion.matches ? steps.length - 1 : 0;
       const advance = () => {
         steps[index - 1]?.removeAttribute("aria-current");
-        steps[index].setAttribute("aria-current", "step");
+        const step = steps[index];
+        step.setAttribute("aria-current", "step");
         index++;
-        if (index === steps.length) {
-          output.value = output.dataset.complete ?? "";
-        } else {
-          output.value = `${index} / ${steps.length}`;
-          timer = window.setTimeout(advance, 1200);
-        }
+        const done = index === steps.length;
+        const label = done
+          ? (output.dataset.complete ?? "")
+          : `${index} / ${steps.length}`;
+        progress.textContent = label;
+        const detail = Array.from(step.children, (part) => part.textContent);
+        output.value = `${label}. ${detail.join(": ")}`;
+        if (!done) timer = window.setTimeout(advance, 1200);
       };
       advance();
     },
     options,
   );
-  reset.addEventListener("click", clear, options);
+  reset.addEventListener(
+    "click",
+    () => {
+      clear();
+      output.value = output.dataset.cleared ?? "";
+    },
+    options,
+  );
   select.addEventListener("change", clear, options);
   reducedMotion.addEventListener("change", clear, options);
   clear();
