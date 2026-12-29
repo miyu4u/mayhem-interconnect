@@ -1,9 +1,9 @@
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { guideLink } from "./guide-link.mjs";
+import { linkSections } from "./guide-sections.mjs";
 import { guides, locales, scenes } from "./site.mjs";
 
 /** @param {import("./site.mjs").Language} lang @param {string} name */
-function renderGuide(lang, name) {
+function readGuide(lang, name) {
   const path = `../docs/${lang}/${name}.md`;
   const source = readFileSync(path, "utf8").replaceAll("\r\n", "\n");
   const [heading, translation, description, ...sections] = source.split("\n\n");
@@ -17,20 +17,22 @@ function renderGuide(lang, name) {
   }
 
   // Starlight supplies the language switcher. Keep the source link on GitHub only.
-  const body = [description, ...sections]
-    .join("\n\n")
-    .replace(/\]\(([^)\n]+)\)/g, (_, url) => `](${guideLink(lang, url)})`);
+  const body = [description, ...sections].join("\n\n");
   const summary = description.replaceAll("`", "");
-  return `---\ntitle: ${JSON.stringify(title)}\ndescription: ${JSON.stringify(summary)}\n---\n\n${body}`;
+  const metadata = `---\ntitle: ${JSON.stringify(title)}\ndescription: ${JSON.stringify(summary)}\n---\n\n`;
+  return { metadata, body };
 }
 
-for (const lang of Object.keys(locales)) {
-  if (lang !== "en" && lang !== "ko")
-    throw new Error(`Unknown locale: ${lang}`);
-  const dir = `src/content/docs/${locales[lang].prefix}docs`;
-  mkdirSync(dir, { recursive: true });
-  for (const name of guides) {
-    writeFileSync(`${dir}/${name}.md`, renderGuide(lang, name));
+const languages = /** @type {const} */ (["en", "ko"]);
+for (const { prefix } of Object.values(locales)) {
+  mkdirSync(`src/content/docs/${prefix}docs`, { recursive: true });
+}
+for (const name of guides) {
+  const pair = { en: readGuide("en", name), ko: readGuide("ko", name) };
+  const bodies = linkSections(name, pair.en.body, pair.ko.body);
+  for (const lang of languages) {
+    const path = `src/content/docs/${locales[lang].prefix}docs/${name}.md`;
+    writeFileSync(path, pair[lang].metadata + bodies[lang]);
   }
 }
 

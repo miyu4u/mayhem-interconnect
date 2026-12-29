@@ -28,6 +28,8 @@ bun run typecheck
 bun run test
 ```
 
+`an unprivate marker blocks send and recovery`만 실패하면 테스트 셸에서 `umask`를 확인합니다. `0077`이면 테스트가 만들려는 `0644` 파일이 `0600`으로 생성됩니다. 격리된 사본에서 테스트만 `(umask 022; bun run test)`로 실행합니다. 실제 세션이나 토큰 파일의 권한은 바꾸지 않습니다.
+
 ### Hermes
 
 Python 3.11 이상으로 단위 테스트를 실행합니다. 실제 Hermes와 Discord를 사용하는 경우 [플러그인 검증 절차](https://github.com/miyu4u/mayhem-adapter-hermes/blob/main/docs/testing.md)도 확인합니다.

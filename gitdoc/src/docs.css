@@ -103,6 +103,26 @@ main :is(h1, h2, h3) {
   min-width: 8rem;
 }
 
+.sl-markdown-content td:first-child code {
+  display: inline-block;
+  max-width: min(45vw, 13rem);
+  overflow-wrap: break-word;
+}
+
+.expressive-code .frame .copy button {
+  opacity: 1;
+}
+
+/* Reserve the corner occupied by the copy button, not an entire column. */
+.expressive-code pre.wrap .ec-line:nth-child(-n + 2) .code {
+  padding-inline-end: 3.1rem;
+}
+
+.expressive-code pre[data-language="sh"].wrap .ec-line .code {
+  padding-inline-start: calc(var(--ec-codePadInl) + 2ch);
+  text-indent: -2ch;
+}
+
 .pagination-links {
   border-top: 1px solid var(--rule);
   padding-top: var(--space);
@@ -132,5 +152,9 @@ main :is(h1, h2, h3) {
 
   .site-title {
     font-size: 1.0625rem;
+  }
+
+  .expressive-code .frame pre.wrap code {
+    font-size: 0.8125rem;
   }
 }

@@ -451,6 +451,8 @@ See the [support matrix](docs/en/support-matrix.md).
 
 Edit `docs/en/` and `docs/ko/`, not the generated `gitdoc/src/content/docs/`. To add a guide, use the same filename in both languages and add its slug to `guideGroups` in `gitdoc/site.mjs`. Start each file with an H1, the link to its translation and a short summary paragraph, separated by blank lines. `prepare.mjs` turns the title and summary into page metadata.
 
+Keep H2 and H3 headings in the same order and at the same depth in both languages. Use plain text for headings and triple backticks for fenced examples. `guide-sections.mjs` pairs translated headings so the language switcher can keep the current section.
+
 In `gitdoc/`, run `npm test` to check translations, examples, scenarios and links. The home page uses `src/pages/[...locale].astro`, `src/copy.mjs` and `src/scenarios.mjs`. Give each `Demo` a unique `id`. Edit `src/docs.css` for shared styles and `src/home.css` or `src/demo.css` for the introduction and playback controls.
 
 From `gitdoc/` with Node.js 24 or 26, run `npm ci` and `npm run dev`. For a production preview run `npm run build` followed by `npm run preview`. Open `/mayhem-interconnect/` on the printed origin. Restart after editing `docs/` to refresh the generated guides and illustrations. Select GitHub Actions as the Pages source for deployment from `main`.

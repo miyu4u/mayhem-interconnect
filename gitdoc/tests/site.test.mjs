@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { guides, locales, scenes } from "../site.mjs";
 import { guideLink } from "../guide-link.mjs";
+import { linkSections } from "../guide-sections.mjs";
 import { copy } from "../src/copy.mjs";
 import { scenarios } from "../src/scenarios.mjs";
 
@@ -70,6 +71,21 @@ test("English and Korean readers can run the same commands and tool calls", () =
       guide,
     );
   }
+});
+
+test("language switches keep the section without rewriting example code", () => {
+  const sample = "```sh\n## Example\n[link](tools.md)\n```";
+  const pair = linkSections(
+    "setup",
+    `## Start Core\n${sample}\n## MCP`,
+    "## 서버 실행\n## MCP",
+  );
+  assert.equal(
+    pair.en,
+    `## Start Core<span id="서버-실행"></span>\n${sample}\n## MCP`,
+  );
+  assert.equal(pair.ko, '## 서버 실행<span id="start-core"></span>\n## MCP');
+  assert.throws(() => linkSections("setup", "## Install", "### 설치"), /setup/);
 });
 
 test("guide links preserve locale, fragment and external URLs", () => {

@@ -2,19 +2,20 @@
 
 [English](../en/quickstart.md)
 
-Oh My Pi(OMP) 세션 두 개를 연결해 CSV 파일의 빈 줄을 어떻게 처리할지 검토합니다. 한 세션에서 질문을 보내고 다른 세션이 보낸 답변을 확인합니다.
+Oh My Pi(OMP) 세션 두 개를 연결합니다. 한쪽에서 CSV 파일의 빈 줄을 어떻게 처리할지 묻고, 다른 쪽에서 보낸 답변을 요청 ID로 확인합니다.
 
 ## 실행 환경 준비
 
 모델을 설정한 OMP, Bun, 실행 중인 Mayhem 서버(Core)가 필요합니다. 처음이라면 [설치 가이드](installation.md)에서 소스를 받고 **서버 실행**과 **Pi와 Oh My Pi** 단계까지 진행합니다. 다른 도구를 쓴다면 [연동 방식 비교](support-matrix.md)에서 수신 방법을 확인할 수 있습니다.
 
-터미널 두 개를 모두 `mayhem-interconnect` 저장소 루트에서 엽니다. 아래 명령은 **두 터미널에서 각각** 실행합니다. 서버를 다른 경로나 포트에 설치했다면 토큰 파일 경로와 URL을 바꿉니다.
+터미널 두 개를 열고 각각 `mayhem-interconnect` 저장소 루트로 이동합니다. 아래 명령을 **두 터미널에서 모두** 실행합니다. 서버의 설치 위치나 포트가 예제와 다르면 토큰 파일 경로와 URL을 바꿉니다.
 
 ```sh
 export MAYHEM_ROOT="$PWD"
 export MAYHEM_MCP_URL=http://127.0.0.1:3000/mcp
 export MAYHEM_BEARER_TOKEN_FILE="$MAYHEM_ROOT/packages/mayhem-server/.mayhem-local/local.bearer"
-export MAYHEM_WORKSPACE=local MAYHEM_PROFILE=default
+export MAYHEM_WORKSPACE=local
+export MAYHEM_PROFILE=default
 ADAPTER="$MAYHEM_ROOT/packages/mayhem-adapter-pi-omp/src/main.ts"
 ```
 
@@ -23,14 +24,18 @@ ADAPTER="$MAYHEM_ROOT/packages/mayhem-adapter-pi-omp/src/main.ts"
 **터미널 B**에서 검토자 세션을 먼저 엽니다. 질문이 오면 OMP가 새 턴을 시작합니다. 세션 기록을 켜 두고, 모델에 간단한 인사말을 보내 응답이 오는지 확인합니다.
 
 ```sh
-MAYHEM_INTRODUCTION=reviewer MAYHEM_OMP_AUTO_POLL=1 MAYHEM_OMP_START_TURN=1 \
+MAYHEM_INTRODUCTION=reviewer \
+  MAYHEM_OMP_AUTO_POLL=1 \
+  MAYHEM_OMP_START_TURN=1 \
   omp --no-extensions -e "$ADAPTER"
 ```
 
 **터미널 A**에서 요청자 세션을 엽니다. 이쪽은 메시지를 받아도 자동으로 턴을 시작하지 않습니다.
 
 ```sh
-MAYHEM_INTRODUCTION=requester MAYHEM_OMP_AUTO_POLL=1 MAYHEM_OMP_START_TURN=0 \
+MAYHEM_INTRODUCTION=requester \
+  MAYHEM_OMP_AUTO_POLL=1 \
+  MAYHEM_OMP_START_TURN=0 \
   omp --no-extensions -e "$ADAPTER"
 ```
 

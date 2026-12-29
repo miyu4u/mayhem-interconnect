@@ -1,0 +1,15 @@
+---
+import Search from "@astrojs/starlight/components/Search.astro";
+---
+
+<Search />
+
+<script>
+  // Starlight chooses the platform shortcut at runtime. Include it in the button name.
+  const button = document.querySelector("site-search button[data-open-modal]");
+  const label = button?.getAttribute("aria-label");
+  const shortcut = button?.querySelector("kbd")?.textContent;
+  if (button && label && shortcut) {
+    button.setAttribute("aria-label", `${label} ${shortcut}`);
+  }
+</script>

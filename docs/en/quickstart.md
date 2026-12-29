@@ -2,7 +2,7 @@
 
 [한국어](../ko/quickstart.md)
 
-Use two Oh My Pi (OMP) sessions to settle a CSV import rule. One asks how to handle blank lines and the other sends its recommendation back.
+Connect two Oh My Pi (OMP) sessions. Ask one to review how a CSV importer should handle blank lines, then use the request ID to read its recommendation in the other session.
 
 ## Prepare both terminals
 
@@ -14,7 +14,8 @@ Open two terminals at the root of the `mayhem-interconnect` checkout. Run this b
 export MAYHEM_ROOT="$PWD"
 export MAYHEM_MCP_URL=http://127.0.0.1:3000/mcp
 export MAYHEM_BEARER_TOKEN_FILE="$MAYHEM_ROOT/packages/mayhem-server/.mayhem-local/local.bearer"
-export MAYHEM_WORKSPACE=local MAYHEM_PROFILE=default
+export MAYHEM_WORKSPACE=local
+export MAYHEM_PROFILE=default
 ADAPTER="$MAYHEM_ROOT/packages/mayhem-adapter-pi-omp/src/main.ts"
 ```
 
@@ -23,14 +24,18 @@ ADAPTER="$MAYHEM_ROOT/packages/mayhem-adapter-pi-omp/src/main.ts"
 In **terminal B**, start the reviewer first. OMP will start a turn when a question arrives. Keep session history enabled and send a short greeting to check that the model responds.
 
 ```sh
-MAYHEM_INTRODUCTION=reviewer MAYHEM_OMP_AUTO_POLL=1 MAYHEM_OMP_START_TURN=1 \
+MAYHEM_INTRODUCTION=reviewer \
+  MAYHEM_OMP_AUTO_POLL=1 \
+  MAYHEM_OMP_START_TURN=1 \
   omp --no-extensions -e "$ADAPTER"
 ```
 
 In **terminal A**, start the requester. This session receives messages without starting a new turn automatically.
 
 ```sh
-MAYHEM_INTRODUCTION=requester MAYHEM_OMP_AUTO_POLL=1 MAYHEM_OMP_START_TURN=0 \
+MAYHEM_INTRODUCTION=requester \
+  MAYHEM_OMP_AUTO_POLL=1 \
+  MAYHEM_OMP_START_TURN=0 \
   omp --no-extensions -e "$ADAPTER"
 ```
 

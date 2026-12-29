@@ -467,6 +467,8 @@ STDIO는 Unix 계열 환경을 대상으로 합니다. PostgreSQL은 선택적 �
 
 문서 원본은 `docs/ko/`와 `docs/en/`에 있습니다. 새 가이드는 두 언어로 같은 파일명으로 작성하고 `gitdoc/site.mjs`의 `guideGroups`에 파일명에서 확장자를 뺀 이름을 추가합니다. 첫 제목(H1), 다른 언어로 연결하는 링크, 요약 문단 사이에 빈 줄을 둡니다. `prepare.mjs`가 제목과 요약을 페이지 메타데이터로 변환합니다. `gitdoc/src/content/docs/`는 자동 생성됩니다.
 
+두 언어에서 H2와 H3의 순서와 단계를 맞춥니다. 제목은 서식 없이 쓰고 코드 블록은 백틱 세 개로 감쌉니다. `guide-sections.mjs`가 두 언어의 제목을 연결하므로 언어를 바꿔도 같은 절을 읽을 수 있습니다.
+
 `gitdoc/`에서 `npm test`로 번역, 예제, 시나리오, 경로를 검사합니다. 홈은 `src/pages/[...locale].astro`, 문구는 `src/copy.mjs`, 재생 단계는 `src/scenarios.mjs`에서 관리합니다. `Demo`마다 고유한 `id`를 지정합니다. 공통 스타일은 `src/docs.css`, 홈과 재생 컨트롤은 `src/home.css`와 `src/demo.css`에서 수정합니다.
 
 Node.js 24 또는 26에서 `gitdoc/`으로 이동해 `npm ci`와 `npm run dev`를 실행합니다. 배포본은 `npm run build` 후 `npm run preview`로 확인합니다. 출력된 주소에서 `/mayhem-interconnect/ko/`를 여세요. `docs/` 원본을 변경하면 개발 서버를 다시 시작해 가이드와 그림을 갱신합니다. GitHub Pages의 Source를 GitHub Actions로 설정하면 `main`에서 배포합니다.

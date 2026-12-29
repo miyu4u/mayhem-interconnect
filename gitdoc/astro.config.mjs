@@ -25,6 +25,7 @@ export default defineConfig({
         })),
       ],
       social: [{ icon: "github", label: "GitHub", href: repository }],
+      components: { Search: "./src/components/Search.astro" },
       customCss: ["./src/docs.css"],
       expressiveCode: {
         themes: ["github-dark", "github-light"],

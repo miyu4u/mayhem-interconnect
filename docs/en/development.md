@@ -28,6 +28,8 @@ bun run typecheck
 bun run test
 ```
 
+If only `an unprivate marker blocks send and recovery` fails, check `umask`. A mask of `0077` creates the test’s `0644` fixture with mode `0600`. In an isolated checkout, run `(umask 022; bun run test)` to change the mask for the test process only. Leave real session and token permissions intact.
+
 ### Hermes
 
 Run unit tests with Python 3.11 or later. For installed Hermes and Discord, see the [plugin checks](https://github.com/miyu4u/mayhem-adapter-hermes/blob/main/docs/testing.md).
