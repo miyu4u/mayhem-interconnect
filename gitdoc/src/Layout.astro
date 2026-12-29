@@ -1,0 +1,49 @@
+---
+import "bootstrap/dist/css/bootstrap.min.css";
+import "@fontsource-variable/space-grotesk";
+import "./home.css";
+import { base, homePath, guidePath, repository } from "../site.mjs";
+const { lang, text } = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <link rel="icon" href={`${base}/favicon.svg`} />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Mayhem Interconnect · {text.title}</title>
+    <meta name="description" content={text.intro} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+  </head>
+  <body>
+    <header>
+      <nav class="container d-flex align-items-center flex-wrap gap-3 py-3">
+        <a class="brand me-auto" href="#main">
+          <b>〽</b> Mayhem Interconnect
+        </a>
+        <div class="links d-flex gap-4">
+          <a href="#showcase">{text.showcase}</a>
+          <a href="#architecture">{text.architecture}</a>
+          <a href={guidePath(lang, "quickstart")}>{text.docs}</a>
+          <a href={repository}>GitHub ↗</a>
+        </div>
+        <a
+          class="btn btn-sm btn-outline-dark rounded-pill px-3"
+          id="language"
+          href={homePath(lang === "ko" ? "en" : "ko")}
+        >
+          {text.switchLanguage}
+        </a>
+      </nav>
+    </header>
+    <main id="main" class="container">
+      <slot />
+      <footer class="py-5 d-flex justify-content-between gap-3 flex-wrap">
+        <strong>Mayhem Interconnect</strong>
+        <a href={guidePath(lang, "installation")}>{text.install} ↗</a>
+        <a href={guidePath(lang, "tools")}>{text.tools} ↗</a>
+      </footer>
+    </main>
+  </body>
+</html>

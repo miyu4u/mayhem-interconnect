@@ -1,0 +1,27 @@
+---
+import { guidePath } from "../../site.mjs";
+const { lang, text } = Astro.props;
+const nodes = [
+  ["Pi · Oh My Pi", text.sender],
+  ["Mayhem Server", text.server],
+  ["Hermes · MCP", text.receiver],
+];
+---
+
+<section id="architecture" class="py-5">
+  <small>01 / {text.structure}</small>
+  <h2>{text.heading}</h2>
+  <div class="row g-3 my-2">
+    {nodes.map(([name, detail], i) => (
+      <div class="col-md-4">
+        <article class="h-100">
+          <h3>
+            {name} <em>{i === nodes.length - 1 ? "↩" : "→"}</em>
+          </h3>
+          {detail}
+        </article>
+      </div>
+    ))}
+  </div>
+  <a href={guidePath(lang, "support-matrix")}>{text.compare} ↗</a>
+</section>

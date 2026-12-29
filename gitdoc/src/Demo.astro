@@ -1,0 +1,59 @@
+---
+import "./demo.css";
+import { scenarios } from "./scenarios.mjs";
+const { text, id = "demo" } = Astro.props;
+const control = (name) => (id === "demo" ? name : `${id}-${name}`);
+const traces = scenarios(text);
+---
+
+<mayhem-demo class="demo d-block" id={id}>
+  <div class="d-flex align-items-center gap-2">
+    <label for={control("scenario")} class="me-auto">
+      {text.simulation}
+    </label>
+    <select class="form-select form-select-sm w-auto" id={control("scenario")}>
+      {traces.map(({ name, steps }) => (
+        <option value={JSON.stringify(steps)}>{name}</option>
+      ))}
+    </select>
+  </div>
+  <div class="wire">
+    <b>Pi</b>
+    <span>⟶</span>
+    <b>Mayhem</b>
+    <span>⟶</span>
+    <b>Hermes</b>
+  </div>
+  <ol aria-live="polite" id={control("trace")}>
+    <li>{traces[0].steps[0]}</li>
+  </ol>
+  <div class="d-flex align-items-center gap-3">
+    <button type="button" data-run id={control("run")} class="btn btn-light">
+      ▶ &nbsp;{text.run}
+    </button>
+    <button
+      type="button"
+      data-reset
+      id={control("reset")}
+      class="btn btn-outline-light"
+    >
+      {text.reset}
+    </button>
+    <output class="ms-auto"></output>
+  </div>
+</mayhem-demo>
+<script>
+  import { mountDemo } from "./playback.mjs";
+  customElements.define(
+    "mayhem-demo",
+    class extends HTMLElement {
+      dispose = () => {};
+      connectedCallback() {
+        this.dispose = mountDemo(this);
+      }
+      disconnectedCallback() {
+        this.dispose();
+      }
+    },
+  );
+</script>

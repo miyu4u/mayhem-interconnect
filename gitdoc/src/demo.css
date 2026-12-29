@@ -1,0 +1,54 @@
+.demo {
+  background: var(--ink);
+  color: white;
+  border-radius: 20px;
+  padding: clamp(16px, 3vw, 32px);
+  box-shadow: 0 22px 42px #1c255421;
+  font-size: 0.95rem;
+}
+.wire {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  padding: 36px 0;
+  margin: 20px 0;
+  background: radial-gradient(#384263 1px, transparent 1px) 0 0/12px 12px;
+  color: #a8fbd8;
+}
+.wire b {
+  padding: 0.6em 0.8em;
+  background: #242e50;
+  border: 1px solid #576388;
+  border-radius: 10px;
+  color: white;
+}
+.wire b:nth-child(3) {
+  background: var(--blue);
+}
+.demo ol {
+  min-height: 9em;
+  font: 0.93rem/2 monospace;
+  color: #bdc5e0;
+  padding-left: 2em;
+}
+.demo li:last-child,
+.demo output {
+  color: #a8fbd8;
+}
+@media (max-width: 767px) {
+  .demo {
+    font-size: 0.8rem;
+  }
+  .demo .btn {
+    padding: 0.55rem 0.75rem;
+  }
+  .demo ol {
+    font-size: 0.78rem;
+  }
+  .wire b {
+    padding: 0.55em;
+  }
+  .wire {
+    padding: 22px 0;
+  }
+}
