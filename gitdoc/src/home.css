@@ -1,128 +1,38 @@
-:root {
-  --blue: #304efa;
-  --ink: #121930;
-  --line: #d8dbe3;
+.introduction {
+  font-size: 1.125rem;
+  text-wrap: pretty;
 }
-body {
-  background: #faf9f5;
-  color: var(--ink);
-  font-family: "Space Grotesk Variable", system-ui, sans-serif;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
+
+.guide-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
 }
-.container {
-  max-width: 1180px;
-  padding-inline: 24px;
+
+.guide-links a {
+  margin: 0;
 }
-header,
-.hero,
-main > section {
-  border-bottom: 1px solid var(--line);
-}
-a {
-  color: var(--blue);
-  text-decoration: none;
+
+.guide-links .start {
   font-weight: 600;
+  padding: 0.5rem var(--space);
+  border-radius: var(--radius);
+  background: var(--link);
+  color: var(--sl-color-bg);
+  text-decoration: none;
 }
-a:hover {
+
+.guide-links .start:hover {
   text-decoration: underline;
 }
-nav a,
-.scene {
-  color: var(--ink);
-}
-.brand {
-  font-size: 1.18rem;
-  letter-spacing: -0.04em;
-}
-.brand b {
-  color: var(--blue);
-  font-size: 1.6rem;
-}
-.hero {
-  padding-block: clamp(3rem, 7vw, 7rem);
-  margin-top: 0;
-}
-h1,
-h2,
-h3 {
-  font-weight: 700;
-  letter-spacing: -0.055em;
-  text-wrap: balance;
-}
-h1 {
-  font-size: clamp(2.65rem, 6.1vw, 5.1rem);
-  line-height: 1.06;
-  margin: 24px 0;
-}
-h2 {
-  font-size: clamp(2rem, 4vw, 3rem);
-  margin-top: 12px;
-}
-h3 {
-  font-size: 1.3rem;
-}
-p {
-  font-size: 1.15rem;
-  color: #515974;
-  line-height: 1.65;
-  max-width: 43ch;
-  margin-bottom: 2rem;
-}
-small,
-em {
-  color: var(--blue);
-  font-style: normal;
-}
-small,
-.demo output {
-  font: 600 0.8rem monospace;
-  letter-spacing: 0.08em;
-}
-.btn {
-  font-weight: 600;
-  border-radius: 9px;
-  padding: 0.7rem 1.1rem;
-}
-.btn-primary {
-  background: var(--blue);
-}
-#architecture article {
-  background: white;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 24px;
-  color: #515974;
-  line-height: 1.7;
-}
-#architecture article h3 {
-  color: var(--ink);
-}
-.scene img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16/10;
-  object-fit: contain;
-  background: white;
-  border-radius: 14px;
-  margin-bottom: 12px;
-  border: 1px solid var(--line);
-}
-@media (max-width: 767px) {
-  .links {
-    order: 3;
-    width: 100%;
-    justify-content: space-between;
-    font-size: 0.85rem;
-    gap: 6px !important;
+
+@media (max-width: 34rem) {
+  .introduction {
+    font-size: 1.0625rem;
   }
-  .container {
-    padding-inline: 18px;
-  }
-  .brand {
-    font-size: 1rem;
-  }
-  .hero {
-    padding-top: 14px;
+
+  .guide-links {
+    font-size: 0.9375rem;
   }
 }

@@ -1,19 +1,16 @@
 ---
 import { scenePath, scenes } from "../../site.mjs";
+import type { HomeSectionProps as Props } from "../copy.mjs";
+
 const { lang, text } = Astro.props;
 ---
 
-<section id="showcase" class="py-5">
-  <small>02 / SHOWCASE</small>
-  <h2>{text.gallery}</h2>
-  <div class="row g-4 mt-1">
-    {scenes.map((scene) => (
-      <div class="col-md-6">
-        <a class="scene" href={scenePath(scene.file)}>
-          <img loading="lazy" src={scenePath(scene.file)} alt={scene[lang]} />
-          {scene[lang]} ↗
-        </a>
-      </div>
-    ))}
-  </div>
-</section>
+<h2 id="showcase">{text.gallery}</h2>
+<p>{text.figures}</p>
+<ul>
+  {scenes.map((scene) => (
+    <li>
+      <a href={scenePath(scene.file)}>{scene[lang]}</a>
+    </li>
+  ))}
+</ul>

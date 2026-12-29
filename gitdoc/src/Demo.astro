@@ -1,49 +1,55 @@
 ---
-import "./demo.css";
+import type { Language } from "../site.mjs";
+import type { HomeCopy } from "./copy.mjs";
 import { scenarios } from "./scenarios.mjs";
-const { text, id = "demo" } = Astro.props;
-const control = (name) => (id === "demo" ? name : `${id}-${name}`);
-const traces = scenarios(text);
+import "./demo.css";
+
+interface Props {
+  lang: Language;
+  text: HomeCopy;
+  id?: string;
+}
+
+const { lang, text, id = "demo" } = Astro.props;
+const traces = scenarios(lang);
 ---
 
-<mayhem-demo class="demo d-block" id={id}>
-  <div class="d-flex align-items-center gap-2">
-    <label for={control("scenario")} class="me-auto">
-      {text.simulation}
+<h2 id={id}>{text.simulation}</h2>
+<p>{text.sample}</p>
+<mayhem-demo class="demo not-content">
+  <div class="controls" hidden>
+    <label>
+      <span class="sr-only">{text.choose}</span>
+      <select>
+        {traces.map(({ name }) => (
+          <option>{name}</option>
+        ))}
+      </select>
     </label>
-    <select class="form-select form-select-sm w-auto" id={control("scenario")}>
-      {traces.map(({ name, steps }) => (
-        <option value={JSON.stringify(steps)}>{name}</option>
-      ))}
-    </select>
-  </div>
-  <div class="wire">
-    <b>Pi</b>
-    <span>⟶</span>
-    <b>Mayhem</b>
-    <span>⟶</span>
-    <b>Hermes</b>
-  </div>
-  <ol aria-live="polite" id={control("trace")}>
-    <li>{traces[0].steps[0]}</li>
-  </ol>
-  <div class="d-flex align-items-center gap-3">
-    <button type="button" data-run id={control("run")} class="btn btn-light">
-      ▶ &nbsp;{text.run}
+    <button type="button" data-run>
+      {text.run}
     </button>
-    <button
-      type="button"
-      data-reset
-      id={control("reset")}
-      class="btn btn-outline-light"
-    >
+    <button type="button" data-reset>
       {text.reset}
     </button>
-    <output class="ms-auto"></output>
+    <output data-complete={text.complete}></output>
   </div>
+  {traces.map(({ name, steps }, index) => (
+    <ol aria-label={name} hidden={index !== 0}>
+      {steps.map(([actor, action, detail]) => (
+        <li>
+          <strong>{actor}</strong>
+          <code>{action}</code>
+          <span>{detail}</span>
+        </li>
+      ))}
+    </ol>
+  ))}
 </mayhem-demo>
+
 <script>
   import { mountDemo } from "./playback.mjs";
+
   customElements.define(
     "mayhem-demo",
     class extends HTMLElement {

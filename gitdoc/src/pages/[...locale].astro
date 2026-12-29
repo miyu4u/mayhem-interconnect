@@ -5,7 +5,12 @@ import Hero from "../components/Hero.astro";
 import Architecture from "../components/Architecture.astro";
 import Showcase from "../components/Showcase.astro";
 import { copy } from "../copy.mjs";
-import { locales } from "../../site.mjs";
+import { locales, type Language } from "../../site.mjs";
+
+interface Props {
+  lang: Language;
+}
+
 export function getStaticPaths() {
   return Object.entries(locales).map(([lang, { prefix }]) => ({
     params: { locale: prefix.slice(0, -1) || undefined },
@@ -16,10 +21,9 @@ const { lang } = Astro.props;
 const text = copy[lang];
 ---
 
-<Layout lang={lang} text={text}>
-  <Hero lang={lang} text={text}>
-    <Demo text={text} />
-  </Hero>
+<Layout text={text}>
+  <Hero lang={lang} text={text} />
+  <Demo lang={lang} text={text} />
   <Architecture lang={lang} text={text} />
   <Showcase lang={lang} text={text} />
 </Layout>

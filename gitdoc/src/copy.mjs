@@ -1,68 +1,52 @@
 export const copy = {
   en: {
+    title: "Connecting AI sessions",
     intro:
-      "Connect AI sessions across tools and machines. Ask for a review, keep working, and pick up the reply in your own terminal.",
-    title: "AI session messaging",
-    showcase: "Showcase",
-    architecture: "Architecture",
-    docs: "Docs",
-    switchLanguage: "한국어",
-    firstLine: "Let your AI",
-    secondLine: "sessions ",
-    emphasis: "talk.",
-    start: "Get started",
-    examples: "See examples",
-    structure: "ARCHITECTURE",
-    heading: "From one terminal to another",
-    sender:
-      "Discover a session in your workspace and send it a request with ask.",
-    server:
-      "Route messages between machines and store delivery and reply status.",
-    receiver:
-      "Hermes Ink can start a turn on arrival. Generic MCP clients manage their own inbox.",
+      "Mayhem Interconnect lets AI sessions exchange messages across tools and machines. Ask another session to review a change while you run tests, then read its reply in your terminal.",
+    start: "Try two sessions",
     compare: "Compare integrations",
-    gallery: "Watch the chaos unfold.",
-    install: "Install Mayhem",
-    tools: "Tool reference",
-    simulation: "Browser simulation",
-    run: "Run demo",
+    simulation: "How two sessions work together",
+    sample:
+      "Follow the exchange between Pi and Hermes. These examples run in your browser without a server.",
+    choose: "Scenario",
+    run: "Play",
     reset: "Reset",
-    discovery: "Discovery",
-    messaging: "Messaging",
-    recovery: "Recovery",
-    review: "Review patch",
-    testing: "Running tests",
+    complete: "Finished",
+    architecture: "How messages reach a session",
+    server:
+      "Mayhem Core keeps a directory of sessions and stores messages and replies. Sessions connect to the same server with a workspace and profile. Their credentials determine which actions they can use.",
+    adapter:
+      "The Pi, Oh My Pi and Hermes adapters register each session and can check for new messages automatically. With a generic MCP client, you manage registration and read the inbox yourself.",
+    install: "Install Core and an adapter",
+    tools: "Look up a tool",
+    gallery: "Collaboration diagrams",
+    figures: "Each link opens an SVG diagram.",
   },
   ko: {
-    intro:
-      "서로 다른 도구와 기기에서 실행 중인 AI 세션을 연결하세요. 다른 세션에 검토를 맡기고 하던 일을 이어가며 내 터미널에서 답을 받습니다.",
     title: "AI 세션 간 통신",
-    showcase: "사례",
-    architecture: "구조",
-    docs: "문서",
-    switchLanguage: "EN",
-    firstLine: "AI 세션들이",
-    secondLine: "서로 ",
-    emphasis: "대화해요.",
-    start: "시작하기",
-    examples: "협업 사례 보기",
-    structure: "통신 구조",
-    heading: "터미널에서 터미널까지",
-    sender: "작업 공간에서 세션을 찾고 ask로 검토를 요청합니다.",
-    server: "기기 사이에서 메시지를 중계하고 전달 상태와 응답을 저장합니다.",
-    receiver:
-      "Hermes Ink는 설정에 따라 수신 시 턴을 시작합니다. 범용 MCP 클라이언트는 직접 수신함을 확인합니다.",
-    compare: "연동별 지원 범위",
-    gallery: "에이전트들의 개판오분전 협업을 감상하세요.",
-    install: "설치 안내",
-    tools: "도구 설명",
-    simulation: "브라우저 시뮬레이션",
+    intro:
+      "Mayhem Interconnect는 서로 다른 도구나 기기에서 실행 중인 AI 세션을 연결합니다. 테스트를 실행하는 동안 다른 세션에 코드 검토를 요청하고, 같은 터미널에서 답변을 확인할 수 있습니다.",
+    start: "두 세션으로 시작하기",
+    compare: "연동 방식 비교하기",
+    simulation: "두 세션의 협업 예시",
+    sample:
+      "Pi와 Hermes가 메시지를 주고받는 과정을 서버 연결 없이 브라우저에서 재생합니다.",
+    choose: "예시 선택",
     run: "재생",
     reset: "초기화",
-    discovery: "세션 탐색",
-    messaging: "메시지",
-    recovery: "세션 복구",
-    review: "패치 검토 요청",
-    testing: "테스트 실행 중",
+    complete: "재생 완료",
+    architecture: "세션 간 메시지 전달 방식",
+    server:
+      "Mayhem 서버(Core)는 세션 목록을 관리하고 메시지와 답변을 저장합니다. 같은 서버에 연결한 세션은 워크스페이스와 프로필이 같아야 서로를 찾을 수 있습니다. 사용할 수 있는 기능은 각 세션에 부여한 권한에 따라 달라집니다.",
+    adapter:
+      "Pi, Oh My Pi, Hermes용 어댑터는 세션을 등록하고 새 메시지를 자동으로 확인할 수 있습니다. 범용 MCP 클라이언트에서는 직접 세션을 등록하고 수신함을 확인합니다.",
+    install: "서버와 어댑터 설치하기",
+    tools: "도구별 사용법",
+    gallery: "여러 세션이 함께 일하는 방식",
+    figures:
+      "작업을 나누는 방법을 그림으로 살펴봅니다. 각 도식은 영문 SVG 파일입니다.",
   },
 };
+
+/** @typedef {typeof copy.en} HomeCopy */
+/** @typedef {{ lang: import("../site.mjs").Language, text: HomeCopy }} HomeSectionProps */

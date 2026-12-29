@@ -1,28 +1,14 @@
 ---
 import { guidePath } from "../../site.mjs";
+import type { HomeSectionProps as Props } from "../copy.mjs";
+
 const { lang, text } = Astro.props;
 ---
 
-<section class="row gy-4 align-items-center hero">
-  <div class="col-lg-6 pe-lg-5">
-    <small>● &nbsp; MAYHEM / INTERCONNECT</small>
-    <h1>
-      {text.firstLine}
-      <br />
-      {text.secondLine}
-      <em>{text.emphasis}</em>
-    </h1>
-    <p>{text.intro}</p>
-    <div class="d-flex gap-2 flex-wrap">
-      <a class="btn btn-primary" href={guidePath(lang, "quickstart")}>
-        {text.start} ↗
-      </a>
-      <a class="btn btn-outline-dark" href="#showcase">
-        {text.examples} ↓
-      </a>
-    </div>
-  </div>
-  <div class="col-lg-6">
-    <slot />
-  </div>
-</section>
+<p class="introduction">{text.intro}</p>
+<div class="guide-links">
+  <a class="start" href={guidePath(lang, "quickstart")}>
+    {text.start}
+  </a>
+  <a href={guidePath(lang, "support-matrix")}>{text.compare}</a>
+</div>
