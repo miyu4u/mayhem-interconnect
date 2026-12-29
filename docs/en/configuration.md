@@ -93,4 +93,4 @@ The Hermes Discord command `/mayhem listen` posts notices without starting a mod
 
 Deferred tool exposure follows the harness settings.
 
-[Pi & OMP](../../packages/mayhem-adapter-pi-omp/README.md) · [Hermes](../../packages/mayhem-adapter-hermes/README.md) · [Installation](installation.md)
+[Pi & OMP](https://github.com/miyu4u/mayhem-adapter-pi-omp/blob/main/README.md) · [Hermes](https://github.com/miyu4u/mayhem-adapter-hermes/blob/main/README.md) · [Installation](installation.md)

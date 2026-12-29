@@ -58,7 +58,7 @@ cargo build --locked --release \
 
 직접 실행하려면 Rust/Cargo 1.99 이상이 필요합니다. 실제 DB URL 및 서버 자격 증명 설정을 준비한 후 migration을 적용하고 Core를 실행합니다. 기존 Compose DB를 재사용할 때는 Compose Core를 먼저 중지하세요. 자세한 명령은 Server README를 참고하세요.
 
-자세한 내용은 [Mayhem Server](../../packages/mayhem-server/README.ko.md)를 참고하세요.
+자세한 내용은 [Mayhem Server](https://github.com/miyu4u/mayhem-server/blob/main/README.ko.md)를 참고하세요.
 
 
 
@@ -118,7 +118,7 @@ omp -e "$RELEASE_DIR/bootstrap.mjs"
 
 
 
-자세한 내용은 [Pi & OMP Adapter](../../packages/mayhem-adapter-pi-omp/README.ko.md)를 참고하세요.
+자세한 내용은 [Pi & OMP Adapter](https://github.com/miyu4u/mayhem-adapter-pi-omp/blob/main/README.ko.md)를 참고하세요.
 
 
 
@@ -171,7 +171,7 @@ platform_toolsets:
 
 
 
-자세한 내용은 [Hermes Adapter](../../packages/mayhem-adapter-hermes/README.ko.md)를 참고하세요.
+자세한 내용은 [Hermes Adapter](https://github.com/miyu4u/mayhem-adapter-hermes/blob/main/README.ko.md)를 참고하세요.
 
 
 
@@ -209,7 +209,7 @@ cargo build --locked --release
 
 
 
-자세한 내용은 [STDIO Adapter](../../packages/mayhem-adapter-stdio/README.ko.md)를 참고하세요.
+자세한 내용은 [STDIO Adapter](https://github.com/miyu4u/mayhem-adapter-stdio/blob/main/README.ko.md)를 참고하세요.
 
 
 

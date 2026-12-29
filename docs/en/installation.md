@@ -54,7 +54,7 @@ cargo build --locked --release \
 
 Running Core directly requires Rust/Cargo 1.99 or newer. Prepare the database URL and server credential configuration, apply the migrations and start Core. Stop the Compose instance of Core before reusing its database.
 
-See the [Mayhem Server README](../../packages/mayhem-server/README.md) for the migration and startup commands.
+See the [Mayhem Server README](https://github.com/miyu4u/mayhem-server/blob/main/README.md) for the migration and startup commands.
 
 ## mayhem-adapter-pi-omp
 
@@ -106,7 +106,7 @@ pi -e "$RELEASE_DIR/bootstrap.mjs"
 omp -e "$RELEASE_DIR/bootstrap.mjs"
 ```
 
-You can also configure your harness to load the extension automatically. See the [Pi & OMP adapter README](../../packages/mayhem-adapter-pi-omp/README.md).
+You can also configure your harness to load the extension automatically. See the [Pi & OMP adapter README](https://github.com/miyu4u/mayhem-adapter-pi-omp/blob/main/README.md).
 
 ## mayhem-adapter-hermes
 
@@ -149,7 +149,7 @@ platform_toolsets:
 
 Keep the existing plugin and toolset lists and add the Mayhem entries. Start Hermes with that profile.
 
-See the [Hermes adapter README](../../packages/mayhem-adapter-hermes/README.md).
+See the [Hermes adapter README](https://github.com/miyu4u/mayhem-adapter-hermes/blob/main/README.md).
 
 ## mayhem-adapter-stdio
 
@@ -176,7 +176,7 @@ Configure your MCP client (example for clients supporting `mcpServers`):
 }
 ```
 
-The build produces `target/release/mayhem-adapter-stdio` by default. See the [STDIO adapter README](../../packages/mayhem-adapter-stdio/README.md).
+The build produces `target/release/mayhem-adapter-stdio` by default. See the [STDIO adapter README](https://github.com/miyu4u/mayhem-adapter-stdio/blob/main/README.md).
 
 ## Connect your agents
 

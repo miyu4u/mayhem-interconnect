@@ -77,4 +77,4 @@ PYTHONPATH=src python3 -B -m unittest discover -s tests/unit -v
 
 위 결과는 해당 시점의 후보를 대상으로 합니다. 최종 리비전은 별도로 검증하세요. [지원 매트릭스](support-matrix.md)
 
-[Server E2E](../../packages/mayhem-server/app/tests/e2e/) · [STDIO](../../packages/mayhem-adapter-stdio/tests/runtime/) · [Pi·OMP](../../packages/mayhem-adapter-pi-omp/tests/runtime/) · [Hermes](../../packages/mayhem-adapter-hermes/docs/testing.md)
+[Server E2E](https://github.com/miyu4u/mayhem-server/tree/main/app/tests/e2e/) · [STDIO](https://github.com/miyu4u/mayhem-adapter-stdio/tree/main/tests/runtime/) · [Pi·OMP](https://github.com/miyu4u/mayhem-adapter-pi-omp/tree/main/tests/runtime/) · [Hermes](https://github.com/miyu4u/mayhem-adapter-hermes/blob/main/docs/testing.md)

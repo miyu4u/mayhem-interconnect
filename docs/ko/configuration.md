@@ -97,4 +97,4 @@ Hermes의 Discord `/mayhem listen`은 알림을 게시하고 모델 턴을 시�
 
 
 
-[Pi·OMP](../../packages/mayhem-adapter-pi-omp/README.ko.md) · [Hermes](../../packages/mayhem-adapter-hermes/README.ko.md) · [설치](installation.md)
+[Pi·OMP](https://github.com/miyu4u/mayhem-adapter-pi-omp/blob/main/README.ko.md) · [Hermes](https://github.com/miyu4u/mayhem-adapter-hermes/blob/main/README.ko.md) · [설치](installation.md)

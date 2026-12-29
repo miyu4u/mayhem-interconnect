@@ -360,10 +360,10 @@ Core는 통신 상태를 관리하는 중앙 Broker입니다. 네이티브 어�
 
 | Component | Language | Responsibility |
 |---|---|---|
-| [mayhem-server](packages/mayhem-server/) | Rust | Core, Broker, API, MCP 및 데이터 영속성 |
-| [mayhem-adapter-stdio](packages/mayhem-adapter-stdio/) | Rust | STDIO와 Streamable HTTP 간 MCP 브리지 |
-| [mayhem-adapter-pi-omp](packages/mayhem-adapter-pi-omp/) | TypeScript | Pi 및 OMP의 네이티브 확장 |
-| [mayhem-adapter-hermes](packages/mayhem-adapter-hermes/) | Python | Hermes Agent의 네이티브 플러그인 |
+| [mayhem-server](https://github.com/miyu4u/mayhem-server) | Rust | Core, Broker, API, MCP 및 데이터 영속성 |
+| [mayhem-adapter-stdio](https://github.com/miyu4u/mayhem-adapter-stdio) | Rust | STDIO와 Streamable HTTP 간 MCP 브리지 |
+| [mayhem-adapter-pi-omp](https://github.com/miyu4u/mayhem-adapter-pi-omp) | TypeScript | Pi 및 OMP의 네이티브 확장 |
+| [mayhem-adapter-hermes](https://github.com/miyu4u/mayhem-adapter-hermes) | Python | Hermes Agent의 네이티브 플러그인 |
 | [mayhem-interconnect Skill](packages/skills/mayhem-interconnect/) | Markdown | 협업 방식 및 도구 활용 지침 |
 
 각 구성 요소는 독립적으로 빌드하거나 설치할 수 있습니다. 메인 저장소는 구성 요소들을 호환되는 리비전으로 통합합니다.
@@ -469,6 +469,12 @@ STDIO는 Unix 계열 환경을 대상으로 합니다. PostgreSQL은 선택적 �
 - [개발 및 테스트](docs/ko/development.md)
 
 ## Development & Testing
+
+### GitDoc
+
+`gitdoc/`에서 `npm test`로 한영 콘텐츠와 시나리오 결과, 문서 경로를 검사합니다. 화면 조립은 `src/pages/[...locale].astro`, 섹션은 `src/components/`, 문구는 `src/copy.mjs`, 그림과 가이드 목록은 `site.mjs`에서 관리합니다. `src/scenarios.mjs`에 재생할 단계를 정의합니다. 같은 페이지에 `Demo`를 여러 번 배치할 때 각 인스턴스에 서로 다른 `id`를 지정하세요.
+
+Node.js 24 또는 26에서 `gitdoc/`으로 이동해 `npm ci`와 `npm run dev`를 실행합니다. 배포본은 `npm run build` 후 `npm run preview`로 확인합니다. 출력된 주소에서 `/mayhem-interconnect/ko/`를 여세요. `docs/` 원본을 변경하면 개발 서버를 다시 시작해 가이드와 그림을 갱신합니다. GitHub Pages의 Source를 GitHub Actions로 설정하면 `main`에서 배포합니다.
 
 독립 빌드와 테스트, 교차 하네스 통합 검증은 [개발 가이드](docs/ko/development.md)를 참고하세요.
 

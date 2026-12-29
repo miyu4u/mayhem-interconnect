@@ -67,4 +67,4 @@ Tests cover these contracts and failure scenarios:
 
 See the component tests and the [support matrix](support-matrix.md) for detailed coverage. These results apply to the candidate tested on that date. Validate the final revision separately.
 
-[Server E2E](../../packages/mayhem-server/app/tests/e2e/) · [STDIO](../../packages/mayhem-adapter-stdio/tests/runtime/) · [Pi & OMP](../../packages/mayhem-adapter-pi-omp/tests/runtime/) · [Hermes](../../packages/mayhem-adapter-hermes/docs/testing.md)
+[Server E2E](https://github.com/miyu4u/mayhem-server/tree/main/app/tests/e2e/) · [STDIO](https://github.com/miyu4u/mayhem-adapter-stdio/tree/main/tests/runtime/) · [Pi & OMP](https://github.com/miyu4u/mayhem-adapter-pi-omp/tree/main/tests/runtime/) · [Hermes](https://github.com/miyu4u/mayhem-adapter-hermes/blob/main/docs/testing.md)

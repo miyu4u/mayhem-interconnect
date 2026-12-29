@@ -350,10 +350,10 @@ Core is the central broker that manages communication state. Native adapters han
 
 | Component | Language | Responsibility |
 |---|---|---|
-| [mayhem-server](packages/mayhem-server/) | Rust | Core, Broker, API, MCP and persistence |
-| [mayhem-adapter-stdio](packages/mayhem-adapter-stdio/) | Rust | STDIO to Streamable HTTP bridge |
-| [mayhem-adapter-pi-omp](packages/mayhem-adapter-pi-omp/) | TypeScript | Pi and OMP extensions |
-| [mayhem-adapter-hermes](packages/mayhem-adapter-hermes/) | Python | Hermes Agent plugin |
+| [mayhem-server](https://github.com/miyu4u/mayhem-server) | Rust | Core, Broker, API, MCP and persistence |
+| [mayhem-adapter-stdio](https://github.com/miyu4u/mayhem-adapter-stdio) | Rust | STDIO to Streamable HTTP bridge |
+| [mayhem-adapter-pi-omp](https://github.com/miyu4u/mayhem-adapter-pi-omp) | TypeScript | Pi and OMP extensions |
+| [mayhem-adapter-hermes](https://github.com/miyu4u/mayhem-adapter-hermes) | Python | Hermes Agent plugin |
 | [mayhem-interconnect Skill](packages/skills/mayhem-interconnect/) | Markdown | Cooperation and tool guidance |
 
 The components are independently built or installed. The product pins compatible revisions.
@@ -453,6 +453,12 @@ See the [support matrix](docs/en/support-matrix.md).
 - [Development and testing](docs/en/development.md)
 
 ## Development & Testing
+
+### GitDoc
+
+Run `npm test` in `gitdoc/` to check translations, source files, scenario results and guide links. Compose sections in `src/pages/[...locale].astro`. Edit `src/copy.mjs` for text, `site.mjs` for guides and scenes, and `src/scenarios.mjs` for demo steps. Give each `Demo` a unique `id` when embedding multiple instances.
+
+From `gitdoc/` with Node.js 24 or 26, run `npm ci` and `npm run dev`. For a production preview run `npm run build` followed by `npm run preview`. Open `/mayhem-interconnect/` on the printed origin. Restart after editing `docs/` to refresh the generated guides and illustrations. Select GitHub Actions as the Pages source for deployment from `main`.
 
 See the [development guide](docs/en/development.md) for component builds, tests and cross-harness integration.
 
