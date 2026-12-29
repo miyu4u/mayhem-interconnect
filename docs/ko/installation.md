@@ -6,19 +6,21 @@ Mayhem 서버(Core)를 한 번 실행하고, 연결할 도구마다 어댑터를
 
 ## 소스 받기
 
-macOS 또는 Linux에서 일반 사용자로 실행합니다. Git, Docker, Python 3, curl이 필요합니다. 아래 예제는 BuildKit과 Buildx로 이미지를 빌드하고, Compose 2.24.4 이상의 `!override`로 접속을 로컬 기기로 제한합니다.
+macOS 또는 Linux에서 일반 사용자 계정으로 Git을 실행합니다. 저장소와 서브모듈을 함께 받고 같은 터미널에서 설치를 계속합니다.
 
 ```sh
-git clone --recurse-submodules https://github.com/miyu4u/mayhem-interconnect.git
-cd mayhem-interconnect
-export MAYHEM_ROOT="$PWD"
+git clone --recurse-submodules https://github.com/miyu4u/mayhem-interconnect.git &&
+  cd mayhem-interconnect &&
+  export MAYHEM_ROOT="$PWD"
 ```
 
-저장소의 `main` 브랜치가 지정한 버전의 구성 요소를 함께 받습니다. 기존 체크아웃에 `packages/` 하위 디렉터리만 비어 있다면 루트에서 `git submodule update --init --recursive`를 실행합니다. GitHub의 소스 ZIP에는 서브모듈이 들어 있지 않습니다.
+이미 소스를 받았거나 새 터미널을 열었다면 저장소 루트에서 `export MAYHEM_ROOT="$PWD"`를 실행합니다. `packages/` 아래의 어댑터 디렉터리가 비어 있다면 같은 위치에서 `git submodule update --init --recursive`로 저장소가 지정한 버전을 받습니다. GitHub의 소스 ZIP에는 서브모듈이 들어 있지 않습니다.
 
 <a id="mayhem-server"></a>
 
 ## 서버 실행
+
+이미 사용할 서버가 있다면 이 단계를 건너뜁니다. 로컬에서 실행하려면 BuildKit과 Buildx, Compose 2.24.4 이상을 갖춘 Docker와 Python 3, curl이 필요합니다.
 
 기본 `Compose.yaml`은 HTTP 포트를 모든 IPv4 인터페이스에 엽니다. 아래 명령은 포트 설정을 교체해 이 기기에서만 연결할 수 있게 합니다. 3000번 포트를 이미 사용 중이면 [포트 설정](configuration.md#compose)을 먼저 확인합니다.
 
@@ -47,11 +49,12 @@ cargo build --locked --release -p mayhem-core -p mayhem-migrations
 
 ## Pi와 Oh My Pi
 
-Pi 또는 Oh My Pi(OMP)와 Bun이 필요합니다. 두 도구는 같은 확장을 사용합니다.
+Pi와 Oh My Pi(OMP)는 같은 확장을 사용합니다. 두 도구 중 하나와 Bun을 설치한 뒤 [`MAYHEM_ROOT`를 설정한 터미널](#소스-받기)에서 아래 명령을 실행합니다.
 
 ```sh
-cd "$MAYHEM_ROOT/packages/mayhem-adapter-pi-omp"
-bun install --frozen-lockfile
+cd "${MAYHEM_ROOT:?}/packages/mayhem-adapter-pi-omp" &&
+  test -f package.json &&
+  bun install --frozen-lockfile
 ```
 
 처음 두 세션을 연결한다면 여기서 [OMP 실습](quickstart.md)으로 이동합니다. 평소 작업하던 디렉터리에서 세션 하나를 열려면 같은 셸에서 다음 값을 설정합니다.
@@ -90,13 +93,14 @@ bun scripts/build-local-bundle.ts "$RELEASE_DIR" "$MAYHEM_BEARER_TOKEN_FILE"
 
 ## Hermes Agent
 
-아래 명령은 기본 프로필에 처음 설치할 때 사용합니다. 다른 프로필을 쓰면 `HERMES_HOME`을 바꿉니다. 이미 `plugins/mayhem`이 있다면 [플러그인 업데이트 절차](https://github.com/miyu4u/mayhem-adapter-hermes/blob/main/README.ko.md)를 따릅니다.
+처음 설치할 때는 [`MAYHEM_ROOT`를 설정한 터미널](#소스-받기)에서 아래 명령을 실행합니다. 기본 프로필이 아니라면 `HERMES_HOME`을 바꿉니다. 이미 `plugins/mayhem`이 있다면 [플러그인 업데이트 절차](https://github.com/miyu4u/mayhem-adapter-hermes/blob/main/README.ko.md)를 따릅니다.
 
 ```sh
-cd "$MAYHEM_ROOT/packages/mayhem-adapter-hermes"
-export HERMES_HOME="$HOME/.hermes"
-mkdir -p "$HERMES_HOME/plugins"
-test ! -e "$HERMES_HOME/plugins/mayhem" && \
+cd "${MAYHEM_ROOT:?}/packages/mayhem-adapter-hermes" &&
+  test -f src/mayhem_interconnect_adapter_hermes/plugin.yaml &&
+  export HERMES_HOME="$HOME/.hermes" &&
+  mkdir -p "$HERMES_HOME/plugins" &&
+  test ! -e "$HERMES_HOME/plugins/mayhem" &&
   cp -R src/mayhem_interconnect_adapter_hermes "$HERMES_HOME/plugins/mayhem"
 ```
 
@@ -131,11 +135,12 @@ platform_toolsets:
 
 ## MCP STDIO
 
-표준 입출력으로만 연결할 수 있는 클라이언트에는 STDIO 어댑터를 사용합니다. Unix에서 Rust와 Cargo 1.99 이상으로 빌드합니다.
+표준 입출력으로만 연결할 수 있는 클라이언트에는 STDIO 어댑터를 사용합니다. Unix에서 Rust와 Cargo 1.99 이상이 필요합니다. [`MAYHEM_ROOT`를 설정한 터미널](#소스-받기)에서 빌드합니다.
 
 ```sh
-cd "$MAYHEM_ROOT/packages/mayhem-adapter-stdio"
-cargo build --locked --release
+cd "${MAYHEM_ROOT:?}/packages/mayhem-adapter-stdio" &&
+  test -f Cargo.toml &&
+  cargo build --locked --release
 ```
 
 `mcpServers`를 지원하는 클라이언트의 설정 예입니다. `command`에는 빌드한 `target/release/mayhem-adapter-stdio`의 절대 경로를, 토큰 파일에는 이 기기에서 읽을 수 있는 경로를 넣습니다.

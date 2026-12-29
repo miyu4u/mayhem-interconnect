@@ -6,7 +6,7 @@ Choose an integration based on how your tool receives messages and whether it ca
 
 ## Delivery and installation
 
-All options support discovery, messages and tracked replies through a shared Core. Follow a tool’s link for installation instructions.
+All sessions need access to the same Core. If you don’t have a server yet, [set up Core](installation.md) first. Otherwise, select your tool below for installation instructions.
 
 | Tool | What happens on arrival |
 | --- | --- |

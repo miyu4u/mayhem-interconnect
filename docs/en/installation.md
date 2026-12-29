@@ -6,19 +6,21 @@ Run one Mayhem server (Core) and install an adapter for each tool you use. If so
 
 ## Get the source
 
-Use a regular account on macOS or Linux with Git, Docker, Python 3 and curl. The image build uses BuildKit and Buildx. This example uses `!override` (Compose 2.24.4 or later) to keep the server on loopback.
+Use Git as a regular user on macOS or Linux. Clone the repository with its submodules and keep this terminal open for the installation.
 
 ```sh
-git clone --recurse-submodules https://github.com/miyu4u/mayhem-interconnect.git
-cd mayhem-interconnect
-export MAYHEM_ROOT="$PWD"
+git clone --recurse-submodules https://github.com/miyu4u/mayhem-interconnect.git &&
+  cd mayhem-interconnect &&
+  export MAYHEM_ROOT="$PWD"
 ```
 
-This checks out the component revisions pinned on `main`. If the component directories in an existing checkout are empty, run `git submodule update --init --recursive` from the root. GitHub’s source archives omit submodules.
+Already have a checkout or opened a new terminal? Run `export MAYHEM_ROOT="$PWD"` from the repository root. If the adapter directories under `packages/` are empty, run `git submodule update --init --recursive` there to fetch the pinned revisions. GitHub’s source archives omit submodules.
 
 <a id="mayhem-server"></a>
 
 ## Start the server
+
+Skip this step if you already have access to Core. To run it locally, you’ll need Docker with BuildKit, Buildx and Compose 2.24.4 or later, plus Python 3 and curl.
 
 The bundled `Compose.yaml` publishes an HTTP port on all IPv4 interfaces. The override below replaces that mapping so only clients on this machine can connect. If port 3000 is in use, [choose a different port](configuration.md#compose) first.
 
@@ -47,11 +49,12 @@ cargo build --locked --release -p mayhem-core -p mayhem-migrations
 
 ## Pi and Oh My Pi
 
-Pi and Oh My Pi (OMP) use the same extension. Install either host and Bun, then install the extension’s dependencies.
+Pi and Oh My Pi (OMP) share an extension. Install either host and Bun, then run the following in the terminal where you [set `MAYHEM_ROOT`](#get-the-source).
 
 ```sh
-cd "$MAYHEM_ROOT/packages/mayhem-adapter-pi-omp"
-bun install --frozen-lockfile
+cd "${MAYHEM_ROOT:?}/packages/mayhem-adapter-pi-omp" &&
+  test -f package.json &&
+  bun install --frozen-lockfile
 ```
 
 To try your first exchange, continue with [two OMP sessions](quickstart.md). To open a single session in your own project, set the following variables in the same shell.
@@ -90,13 +93,14 @@ Pass `"$RELEASE_DIR/bootstrap.mjs"` after `-e` when starting the host. You can a
 
 ## Hermes Agent
 
-Use these commands for a fresh install in the default profile. Change `HERMES_HOME` to target another profile. If `plugins/mayhem` already exists, follow the [plugin update instructions](https://github.com/miyu4u/mayhem-adapter-hermes/blob/main/README.md) instead.
+For a fresh install, use the terminal where you [set `MAYHEM_ROOT`](#get-the-source). Change `HERMES_HOME` if you use a different profile. If `plugins/mayhem` already exists, follow the [plugin update instructions](https://github.com/miyu4u/mayhem-adapter-hermes/blob/main/README.md) instead.
 
 ```sh
-cd "$MAYHEM_ROOT/packages/mayhem-adapter-hermes"
-export HERMES_HOME="$HOME/.hermes"
-mkdir -p "$HERMES_HOME/plugins"
-test ! -e "$HERMES_HOME/plugins/mayhem" && \
+cd "${MAYHEM_ROOT:?}/packages/mayhem-adapter-hermes" &&
+  test -f src/mayhem_interconnect_adapter_hermes/plugin.yaml &&
+  export HERMES_HOME="$HOME/.hermes" &&
+  mkdir -p "$HERMES_HOME/plugins" &&
+  test ! -e "$HERMES_HOME/plugins/mayhem" &&
   cp -R src/mayhem_interconnect_adapter_hermes "$HERMES_HOME/plugins/mayhem"
 ```
 
@@ -131,11 +135,12 @@ If your client supports Streamable HTTP, configure `http://127.0.0.1:3000/mcp` w
 
 ## MCP STDIO
 
-Use the STDIO adapter for a client that can only launch a local process. Build it on Unix with Rust and Cargo 1.99 or later.
+If your client can only launch a local process, build the STDIO adapter on Unix with Rust and Cargo 1.99 or later. Use the terminal where you [set `MAYHEM_ROOT`](#get-the-source).
 
 ```sh
-cd "$MAYHEM_ROOT/packages/mayhem-adapter-stdio"
-cargo build --locked --release
+cd "${MAYHEM_ROOT:?}/packages/mayhem-adapter-stdio" &&
+  test -f Cargo.toml &&
+  cargo build --locked --release
 ```
 
 For clients that support `mcpServers`, set `command` to the absolute path of the resulting `target/release/mayhem-adapter-stdio` binary. The token file must be accessible on this machine.
